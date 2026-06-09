@@ -1,0 +1,8 @@
+node_modules
+.next
+.husky
+public
+prisma/migrations
+*.lock
+pnpm-lock.yaml
+package-lock.json

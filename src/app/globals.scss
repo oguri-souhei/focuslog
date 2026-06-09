@@ -1,0 +1,28 @@
+// グローバルスタイル(MUI の CssBaseline で大部分はリセット済み)
+:root {
+  --color-bg: #ffffff;
+  --color-text: #111827;
+  --color-primary: #3b82f6;
+  --color-secondary: #f59e0b;
+}
+
+[data-theme='dark'] {
+  --color-bg: #111827;
+  --color-text: #f3f4f6;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

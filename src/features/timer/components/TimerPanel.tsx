@@ -25,7 +25,9 @@ export function TimerPanel() {
 
   return (
     <Stack spacing={3} sx={{ maxWidth: 480, mx: 'auto', mt: 4, textAlign: 'center' }}>
-      <h1 style={{ fontSize: 64, fontFamily: 'monospace', margin: 0 }}>{formatDuration(elapsed)}</h1>
+      <h1 style={{ fontSize: 64, fontFamily: 'monospace', margin: 0 }}>
+        {formatDuration(elapsed)}
+      </h1>
 
       {/* TODO: プロジェクト選択(Select コンポーネント) */}
       <TextField

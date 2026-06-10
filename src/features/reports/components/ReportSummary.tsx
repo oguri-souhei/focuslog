@@ -21,7 +21,9 @@ export async function ReportSummary() {
       <Grid item xs={12} md={4}>
         <Card>
           <CardContent>
-            <Typography variant="body2" color="text.secondary">累計</Typography>
+            <Typography variant="body2" color="text.secondary">
+              累計
+            </Typography>
             <Typography variant="h4">{formatDuration(total)}</Typography>
           </CardContent>
         </Card>

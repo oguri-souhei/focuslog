@@ -8,6 +8,7 @@
 ---
 
 ## 技術スタック
+
 - Next.js 15 (App Router) / TypeScript (strict)
 - MUI v6 + SCSS Modules
 - Zustand(Client State)+ TanStack Query(Server State)
@@ -19,6 +20,7 @@
 - Docker + docker-compose
 
 ## ディレクトリ構成
+
 ```
 focuslog/
 ├── docker/                  Dockerfile.dev
@@ -45,23 +47,27 @@ focuslog/
 ## セットアップ
 
 ### 1. 依存パッケージのインストール
+
 ```bash
 cd focuslog
 npm install
 ```
 
 ### 2. 環境変数
+
 ```bash
 cp .env.example .env
 # .env を編集して NEXTAUTH_SECRET 等を設定
 ```
 
 ランダムな文字列の生成例:
+
 ```bash
 openssl rand -base64 32
 ```
 
 ### 3. Docker で起動
+
 ```bash
 docker compose up -d db    # DB だけ先に起動
 npx prisma migrate dev     # マイグレーション
@@ -72,6 +78,7 @@ docker compose up app      # アプリ起動(ホストの npm install 済みな�
 http://localhost:3000 でアクセス。
 
 ### 4. 開発コマンド
+
 ```bash
 npm run dev              # 開発サーバ
 npm run lint             # ESLint
@@ -90,6 +97,7 @@ npm run prisma:studio    # Prisma Studio(DB GUI)
 全 TODO の検索: `grep -rn "TODO" src/`
 
 ### Phase 1: 認証(優先度高)
+
 - [ ] `src/features/auth/lib/nextauth.ts` — NextAuth callbacks(jwt / session)を実装
 - [ ] `src/features/auth/components/LoginForm.tsx` — `signIn()` 呼び出し
 - [ ] `src/features/auth/components/SignupForm.tsx` — 登録 API コール
@@ -99,6 +107,7 @@ npm run prisma:studio    # Prisma Studio(DB GUI)
 - [ ] `src/features/auth/lib/jwt.ts` — トークン rotation のための BlockList
 
 ### Phase 2: コア機能
+
 - [ ] `src/shared/hooks/useLocalStorage.ts` — **必須** 実装(コメント内に参考実装あり)
 - [ ] `src/features/timer/stores/useTimer.ts` — `stop()` の API コール部分
 - [ ] `src/features/timer/components/TimerPanel.tsx` — プロジェクト選択 UI
@@ -108,12 +117,14 @@ npm run prisma:studio    # Prisma Studio(DB GUI)
 - [ ] `src/app/api/projects/route.ts` — ロール検証(editor 以上)
 
 ### Phase 3: レポート
+
 - [ ] `src/features/reports/components/ReportSummary.tsx` — 期間別集計(今週/今月)
 - [ ] `src/features/reports/components/PieChart.tsx` — 実データ接続
 - [ ] `src/features/reports/components/BarChart.tsx` — 実データ接続
 - [ ] `src/features/auth/lib/getPublicProfile.ts` — 統計集計実装
 
 ### Phase 4: 仕上げ
+
 - [ ] `src/shared/lib/theme.ts` — ダークモード対応
 - [ ] `src/features/auth/components/SettingsPanel.tsx` — テーマ反映ロジック
 - [ ] `prisma/seed.ts` — 過去30日分のサンプルデータ100件生成
@@ -121,6 +132,7 @@ npm run prisma:studio    # Prisma Studio(DB GUI)
 - [ ] @next/bundle-analyzer で Before/After 計測(`npm run analyze`)
 
 ## 起動チェック手順
+
 ```bash
 # 1. 依存インストール
 npm install
@@ -143,6 +155,7 @@ npm run dev
 ```
 
 ## アピールポイント(プレゼン用)
+
 1. **公開ページは ISR、認証後は RSC + middleware で保護** — レンダリング方式の使い分け
 2. **タイマー状態は Zustand persist + localStorage** — リロード耐性
 3. **Chart.js は `next/dynamic + ssr: false`** — Bundle Before/After で数字を示す

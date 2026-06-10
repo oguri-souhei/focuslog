@@ -2,7 +2,9 @@
 // Edge Runtime で動くために jose を使用(jsonwebtoken は Node.js 専用)
 import { SignJWT, jwtVerify } from 'jose';
 
-const ACCESS_SECRET = new TextEncoder().encode(process.env.JWT_ACCESS_SECRET ?? 'dev_access_secret');
+const ACCESS_SECRET = new TextEncoder().encode(
+  process.env.JWT_ACCESS_SECRET ?? 'dev_access_secret',
+);
 const REFRESH_SECRET = new TextEncoder().encode(
   process.env.JWT_REFRESH_SECRET ?? 'dev_refresh_secret',
 );

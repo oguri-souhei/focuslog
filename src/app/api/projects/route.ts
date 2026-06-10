@@ -29,7 +29,10 @@ export async function POST(request: NextRequest) {
   const body = await request.json();
   const parsed = CreateProjectSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Invalid input', issues: parsed.error.issues }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Invalid input', issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
 
   // TODO: ワークスペース所属チェック + editor 以上のロール検証

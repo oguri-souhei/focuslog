@@ -25,23 +25,24 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // TODO: アクセストークンが期限切れの場合、リフレッシュトークンを使って
-  // 新しいアクセストークンを発行するロジックを実装する
-  // - /api/auth/refresh をコールして新しいトークンを取得
-  // - response.cookies.set() で再セット
-  // - 元のリクエストを継続させる
+  const loginUrl = new URL('/login', request.url);
   if (refreshToken) {
-    // 一時的に未実装のためログイン画面へ
-    // const refreshResult = await refreshAccessToken(refreshToken);
-    // if (refreshResult) {
-    //   const response = NextResponse.next();
-    //   setAuthCookies(response, refreshResult);
-    //   return response;
-    // }
+    const refreshResponse = await fetch(new URL('/api/auth/refresh', request.url), {
+      method: 'POST',
+      headers: { cookie: `refresh_token=${refreshToken}` },
+    });
+
+    if (refreshResponse.ok) {
+      const response = NextResponse.next();
+
+      // RefreshResponseのCookieをそのまま引き継ぐ
+      for (const cookie of refreshResponse.headers.getSetCookie()) {
+        response.headers.append('set-cookie', cookie);
+      }
+      return response;
+    }
   }
 
-  // 未認証 → ログインへ(元のパスを from で保持)
-  const loginUrl = new URL('/login', request.url);
   loginUrl.searchParams.set('from', pathname);
   return NextResponse.redirect(loginUrl);
 }

@@ -7,6 +7,11 @@ export function setAuthCookies(
   response: NextResponse,
   tokens: { accessToken: string; refreshToken: string },
 ): void {
+  /**
+   * NOTE: セキュアなCookieの実装
+   * 1. httpOnly, sameSite, secure 属性
+   * 2. accessToken の有効期間を短く → 万が一漏洩しても影響範囲を少なく
+   */
   response.cookies.set('access_token', tokens.accessToken, {
     httpOnly: true,
     secure: isProd,

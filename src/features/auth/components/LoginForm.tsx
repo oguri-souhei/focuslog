@@ -3,17 +3,11 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Button, TextField, Stack, Alert } from '@mui/material';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-
-const LoginSchema = z.object({
-  email: z.string().email('メールアドレスの形式が正しくありません'),
-  password: z.string().min(8, 'パスワードは8文字以上'),
-});
-
-type LoginInput = z.infer<typeof LoginSchema>;
+import type { LoginInput } from '@/features/auth/lib/schemas';
+import { LoginSchema } from '@/features/auth/lib/schemas';
 
 export function LoginForm() {
   const router = useRouter();
@@ -34,6 +28,7 @@ export function LoginForm() {
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
 
@@ -79,8 +74,12 @@ export function LoginForm() {
           helperText={errors.password?.message}
           fullWidth
         />
+        {/* NOTE: こだわりポイント
+        - 送信中の表示でUX向上E
+        - 二重リクエストの防止
+        */}
         <Button type="submit" variant="contained" disabled={isSubmitting} fullWidth>
-          ログイン
+          {isSubmitting ? 'ログイン中…' : 'ログイン'}
         </Button>
       </Stack>
     </form>

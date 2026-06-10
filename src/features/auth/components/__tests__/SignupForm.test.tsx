@@ -49,7 +49,7 @@ describe('SignupForm', () => {
 
     expect(await screen.findByText('名前を入力してください')).toBeInTheDocument();
     expect(screen.getByText('メールアドレスの形式が正しくありません')).toBeInTheDocument();
-    expect(screen.getByText('パスワードは8文字以上')).toBeInTheDocument();
+    expect(screen.getByText('パスワードは8文字以上で入力してください')).toBeInTheDocument();
     expect(pushMock).not.toHaveBeenCalled();
   });
 
@@ -63,7 +63,7 @@ describe('SignupForm', () => {
     await user.type(screen.getByLabelText(/パスワード/), 'short12'); // 7文字
     await user.click(screen.getByRole('button', { name: '登録する' }));
 
-    expect(await screen.findByText('パスワードは8文字以上')).toBeInTheDocument();
+    expect(await screen.findByText('パスワードは8文字以上で入力してください')).toBeInTheDocument();
     expect(pushMock).not.toHaveBeenCalled();
   });
 

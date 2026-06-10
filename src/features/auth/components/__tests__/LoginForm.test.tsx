@@ -20,9 +20,16 @@ describe('LoginForm', () => {
   });
 
   it('ログインのテスト', async () => {
-    // NOTE: ユーザーイベント
+    // NOTE: ユーザーイベント。fireEvent は使わない！
     const user = userEvent.setup();
-    // NOTE: MSWの設定
+
+    /**
+     * NOTE: MSW（mock service worker）の設定
+     * サービスワーカーレベルでリクエストをインターセプトするモック（要はブラウザの前段にあるプロキシ）
+     * MSWを使うことで以下のメリットを享受
+     * - 本当のリクエストにより近い挙動を検証できる
+     * - クライアント（fetch/axios) に左右されない
+     */
     server.use(
       http.post('/api/auth/login', () => {
         return HttpResponse.json({ user: { id: '1', email: 'a@b.co', name: 'A' } });

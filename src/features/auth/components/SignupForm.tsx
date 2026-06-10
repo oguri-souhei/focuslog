@@ -3,18 +3,11 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Button, TextField, Stack, Alert } from '@mui/material';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-
-const SignupSchema = z.object({
-  name: z.string().min(1, '名前を入力してください').max(50),
-  email: z.string().email('メールアドレスの形式が正しくありません'),
-  password: z.string().min(8, 'パスワードは8文字以上'),
-});
-
-type SignupInput = z.infer<typeof SignupSchema>;
+import type { SignupInput } from '@/features/auth/lib/schemas';
+import { SignupSchema } from '@/features/auth/lib/schemas';
 
 export function SignupForm() {
   const router = useRouter();
@@ -32,6 +25,7 @@ export function SignupForm() {
     try {
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
 
@@ -87,7 +81,7 @@ export function SignupForm() {
           fullWidth
         />
         <Button type="submit" variant="contained" disabled={isSubmitting} fullWidth>
-          登録する
+          {isSubmitting ? '登録中…' : '登録する'}
         </Button>
       </Stack>
     </form>

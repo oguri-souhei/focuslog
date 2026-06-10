@@ -14,8 +14,8 @@ export type SignupInput = z.infer<typeof SignupSchema>;
 
 // ついでに Login 用も
 export const LoginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
+  email: z.string().email('メールアドレスの形式が正しくありません'),
+  password: z.string().min(8, 'パスワードは8文字以上'),
 });
 
 export type LoginInput = z.infer<typeof LoginSchema>;

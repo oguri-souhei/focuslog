@@ -28,11 +28,23 @@
 import { useState, useEffect } from 'react';
 
 export function useLocalStorage<T>(key: string, initial: T): [T, (v: T) => void] {
-  const [value, setValue] = useState<T>(initial);
+  const [value, setValue] = useState<T>(() => {
+    // SSR ガード
+    if (typeof window === 'undefined') return initial;
 
-  // TODO: 上記コメントの通り実装
+    try {
+      const stored = localStorage.getItem(key);
+      if (!stored) return initial;
+
+      return JSON.parse(stored) as T;
+    } catch (e) {
+      console.error(e);
+      return initial;
+    }
+  });
+
   useEffect(() => {
-    // 一時的な no-op
+    localStorage.setItem(key, JSON.stringify(value));
   }, [key, value]);
 
   return [value, setValue];

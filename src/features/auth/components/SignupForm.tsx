@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button, TextField, Stack, Alert } from '@mui/material';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const SignupSchema = z.object({
   name: z.string().min(1, '名前を入力してください').max(50),
@@ -16,7 +17,8 @@ const SignupSchema = z.object({
 type SignupInput = z.infer<typeof SignupSchema>;
 
 export function SignupForm() {
-  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -24,19 +26,43 @@ export function SignupForm() {
     formState: { errors, isSubmitting },
   } = useForm<SignupInput>({ resolver: zodResolver(SignupSchema) });
 
-  const onSubmit = async (_data: SignupInput) => {
-    setError(null);
-    // TODO: 登録 API コール
-    // - POST /api/auth/signup
-    // - 個人用ワークスペースを自動作成
-    // - 成功時 → 自動ログイン or /login へ
-    setError('登録 API 未実装');
+  const onSubmit = async (data: SignupInput) => {
+    setServerError(null);
+
+    try {
+      const res = await fetch('/api/atuh/signup', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+
+      // 登録成功時はログイン画面へ
+      if (res.ok) {
+        router.push('/login?registered=1');
+        return;
+      }
+
+      // 409 conflict
+      if (res.status === 409) {
+        setServerError('このメールアドレスは既に登録されています');
+        return;
+      }
+
+      // 400 bad request
+      if (res.status === 400) {
+        setServerError('入力内容を確認してください');
+        return;
+      }
+
+      setServerError('登録に失敗しました。しばらく経ってからお試しください');
+    } catch {
+      setServerError('エラーが発生しました。システム管理者に問い合わせください。');
+    }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Stack spacing={2}>
-        {error && <Alert severity="error">{error}</Alert>}
+        {serverError && <Alert severity="error">{serverError}</Alert>}
         <TextField
           label="名前"
           {...register('name')}

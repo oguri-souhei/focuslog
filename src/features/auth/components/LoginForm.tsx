@@ -20,7 +20,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const from = searchParams.get('from') ?? '/';
 
-  const [error, setError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -28,19 +28,41 @@ export function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({ resolver: zodResolver(LoginSchema) });
 
-  const onSubmit = async (_data: LoginInput) => {
-    setError(null);
-    // TODO: 認証 API コール
-    // - POST /api/auth/login(or NextAuth signIn)
-    // - 成功時 → router.push(from)
-    // - 失敗時 → setError でユーザーにフィードバック
-    setError('認証 API 未実装');
+  const onSubmit = async (data: LoginInput) => {
+    setServerError(null);
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+
+      if (res.ok) {
+        router.push(from);
+        return;
+      }
+
+      if (res.status === 400) {
+        setServerError('入力内容を確認してください');
+        return;
+      }
+
+      if (res.status === 401) {
+        setServerError('メールアドレスまたはパスワードが不正です');
+        return;
+      }
+
+      setServerError('認証に失敗しました。しばらく経ってからお試しください');
+    } catch (error) {
+      console.error(error);
+      setServerError('エラーが発生しました。システム管理者にお問い合わせください');
+    }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Stack spacing={2}>
-        {error && <Alert severity="error">{error}</Alert>}
+        {serverError && <Alert severity="error">{serverError}</Alert>}
         <TextField
           label="メールアドレス"
           type="email"

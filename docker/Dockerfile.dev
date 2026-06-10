@@ -1,6 +1,9 @@
 # 開発用 Dockerfile(HMR 重視)
 FROM node:20-alpine
 
+# Prisma が OpenSSL バージョンを検出できるように openssl を入れる
+RUN apk add --no-cache openssl
+
 WORKDIR /app
 
 # 依存パッケージのキャッシュ最適化

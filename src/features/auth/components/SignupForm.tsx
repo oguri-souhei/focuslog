@@ -30,7 +30,7 @@ export function SignupForm() {
     setServerError(null);
 
     try {
-      const res = await fetch('/api/atuh/signup', {
+      const res = await fetch('/api/auth/signup', {
         method: 'POST',
         body: JSON.stringify(data),
       });

@@ -7,7 +7,7 @@ export async function POST(_request: NextRequest) {
     clearAuthCookies(response);
     return response;
   } catch (error) {
-    console.error('Refresh error: ', error);
+    console.error('Logout error: ', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

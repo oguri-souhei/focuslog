@@ -12,6 +12,7 @@ import {
   ListItemButton,
   ListItemText,
 } from '@mui/material';
+import { LogoutButton } from '@/features/auth/components/LogoutButton';
 
 const navItems = [
   { href: '/', label: 'タイマー' },
@@ -29,8 +30,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <Box sx={{ display: 'flex' }}>
       <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
         <Toolbar>
-          <Typography variant="h6">FocusLog</Typography>
-          {/* TODO: ヘッダー右側にユーザーメニュー、ダークモードトグル、ログアウトボタンを配置 */}
+          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+            FocusLog
+          </Typography>
+          {/* TODO: ヘッダー右側にユーザーメニュー、ダークモードトグルを配置 */}
+          <LogoutButton />
         </Toolbar>
       </AppBar>
 

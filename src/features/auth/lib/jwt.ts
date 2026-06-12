@@ -23,10 +23,18 @@ export async function signAccessToken(payload: AccessPayload): Promise<string> {
     .sign(ACCESS_SECRET);
 }
 
+export type RefreshPayload = {
+  sub: string; // userId
+  jti?: string; // トークン個体の識別子(BlockList 照合用)。旧形式トークンには無い
+  exp?: number; // 有効期限(UNIX 秒)。RevokedToken の expiresAt に使う
+};
+
 export async function signRefreshToken(userId: string): Promise<string> {
   return await new SignJWT({ sub: userId })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
+    // jti(JWT ID)でトークンを一意に識別し、ローテーション時に旧トークンを個別失効させる
+    .setJti(crypto.randomUUID())
     .setExpirationTime(process.env.JWT_REFRESH_EXPIRES_IN ?? '7d')
     .sign(REFRESH_SECRET);
 }
@@ -40,16 +48,20 @@ export async function verifyAccessToken(token: string): Promise<AccessPayload | 
   }
 }
 
-export async function verifyRefreshToken(token: string): Promise<{ sub: string } | null> {
+export async function verifyRefreshToken(token: string): Promise<RefreshPayload | null> {
   try {
     const { payload } = await jwtVerify(token, REFRESH_SECRET);
-    return payload as { sub: string };
+    return payload as RefreshPayload;
   } catch {
     return null;
   }
 }
 
-// TODO: リフレッシュトークン rotation のために BlockList(無効化済みトークン)を実装
-// - DB に refreshTokenBlackList テーブルを追加する案
-// - Redis を導入する案
-// - 簡易版: User テーブルに refreshTokenVersion を持たせ、incrementで全失効
+// リフレッシュトークンの BlockList(RevokedToken テーブル)は実装済み。
+// 登録・照合は /api/auth/refresh と /api/auth/logout(Node ランタイム)側で行う。
+//
+// NOTE: BlockList の照合をこのファイルに置かない理由
+// jwt.ts は Edge Runtime の middleware から import されるため、Node 専用の
+// Prisma に依存できない。「署名検証は Edge でも動く jose、DB 照合は Node の
+// Route Handler」という責務分離にしている(middleware もリフレッシュは
+// /api/auth/refresh へ fetch で委譲するので BlockList 照合を通る)。

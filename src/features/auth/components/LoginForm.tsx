@@ -47,6 +47,11 @@ export function LoginForm() {
         return;
       }
 
+      if (res.status === 403) {
+        setServerError('アカウントが停止されています。管理者にお問い合わせください');
+        return;
+      }
+
       setServerError('認証に失敗しました。しばらく経ってからお試しください');
     } catch (error) {
       console.error(error);

@@ -115,6 +115,24 @@ describe('LoginForm', () => {
       expect(pushMock).not.toHaveBeenCalled();
     });
 
+    it('403 で「アカウントが停止されています」を表示', async () => {
+      const user = userEvent.setup();
+      server.use(
+        http.post(
+          '/api/auth/login',
+          () => new HttpResponse(JSON.stringify({ error: 'Account suspended' }), { status: 403 }),
+        ),
+      );
+      render(<LoginForm />);
+
+      await user.type(screen.getByLabelText(/メールアドレス/), 'a@b.co');
+      await user.type(screen.getByLabelText(/パスワード/), 'password123');
+      await user.click(screen.getByRole('button', { name: /ログイン/ }));
+
+      expect(await screen.findByText(/アカウントが停止されています/)).toBeInTheDocument();
+      expect(pushMock).not.toHaveBeenCalled();
+    });
+
     it('400 で「入力内容を確認してください」を表示', async () => {
       const user = userEvent.setup();
       server.use(

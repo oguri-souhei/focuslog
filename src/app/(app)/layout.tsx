@@ -12,7 +12,9 @@ import {
   ListItemButton,
   ListItemText,
 } from '@mui/material';
-import { LogoutButton } from '@/features/auth/components/LogoutButton';
+import { getCurrentUser } from '@/features/auth/lib/getCurrentUser';
+import { DarkModeToggle } from '@/shared/components/DarkModeToggle';
+import { HeaderUserMenu } from '@/shared/components/HeaderUserMenu';
 
 const navItems = [
   { href: '/', label: 'タイマー' },
@@ -25,16 +27,24 @@ const navItems = [
 
 const DRAWER_WIDTH = 240;
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // NOTE: RSC でデータ取得し、クライアント子コンポーネントに props で渡すパターン。
+  // ユーザー情報の取得はサーバーで完結させ、クライアントには表示に必要な値だけを渡す
+  // (クライアント側での fetch・ローディング状態が不要になる)
+  const user = await getCurrentUser();
+
   return (
     <Box sx={{ display: 'flex' }}>
-      <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
+      {/* このレイアウトは Server Component(getCurrentUser を使う)なので sx に関数を渡せない
+          (関数は Server→Client 境界を越えられない)。permanent Drawer のデフォルト z-index 1200 の
+          1つ上に固定して AppBar を前面に出す */}
+      <AppBar position="fixed" sx={{ zIndex: 1201 }}>
         <Toolbar>
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
             FocusLog
           </Typography>
-          {/* TODO: ヘッダー右側にユーザーメニュー、ダークモードトグルを配置 */}
-          <LogoutButton />
+          <DarkModeToggle />
+          {user && <HeaderUserMenu name={user.name} email={user.email} />}
         </Toolbar>
       </AppBar>
 

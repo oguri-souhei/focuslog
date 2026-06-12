@@ -1,10 +1,6 @@
 // NextAuth.js (v5 / Auth.js) の Route Handler
-// TODO: NextAuth.js の設定を実装する
-// - Credentials Provider(メール + パスワード)
-// - JWT 戦略
-// - アクセストークン + リフレッシュトークン発行
-// - HttpOnly Cookie 設定
-// 参考: https://authjs.dev/getting-started/installation
+// 設定本体は src/features/auth/lib/nextauth.ts を参照。
+// 本線は独自 JWT(/api/auth/login 等)で、NextAuth は比較学習用。
 
 import { handlers } from '@/features/auth/lib/nextauth';
 

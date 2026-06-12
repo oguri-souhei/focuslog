@@ -11,6 +11,15 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 
 export type TimerStatus = 'idle' | 'running' | 'paused';
 
+// stop() が返すエントリ作成用ペイロード(POST /api/entries の body の元になる)
+export type StopPayload = {
+  startedAt: string; // ISO 8601
+  stoppedAt: string; // ISO 8601
+  totalMs: number;
+  description: string;
+  projectId: string | null;
+};
+
 type TimerState = {
   status: TimerStatus;
   startedAt: number | null;
@@ -21,7 +30,7 @@ type TimerState = {
   start: (params: { description: string; projectId: string | null }) => void;
   pause: () => void;
   resume: () => void;
-  stop: () => Promise<void>;
+  stop: () => StopPayload;
   reset: () => void;
 };
 
@@ -55,25 +64,23 @@ export const useTimer = create<TimerState>()(
 
       resume: () => set({ status: 'running', startedAt: Date.now() }),
 
-      stop: async () => {
+      // NOTE: stop() は「計測値の確定 + 状態リセット + ペイロード返却」だけを行う純粋なアクション。
+      // Zustand ストアは React ツリーの外にあるため queryClient(Context 経由)に触れない。
+      // API コールと invalidateQueries は React 層(TimerPanel)の責務に分離することで、
+      // ストアは fetch のモックなしでユニットテストできる。
+      stop: () => {
         const { startedAt, accumulatedMs, description, projectId } = get();
-        const totalMs = accumulatedMs + (startedAt ? Date.now() - startedAt : 0);
+        const now = Date.now();
+        const totalMs = accumulatedMs + (startedAt ? now - startedAt : 0);
 
-        // TODO: API コール(POST /api/entries)で TimeEntry を作成する
-        // TODO: TanStack Query の invalidateQueries で履歴一覧を再取得
-        // 例:
-        //   await fetch('/api/entries', {
-        //     method: 'POST',
-        //     headers: { 'Content-Type': 'application/json' },
-        //     body: JSON.stringify({
-        //       startedAt: new Date(Date.now() - totalMs).toISOString(),
-        //       stoppedAt: new Date().toISOString(),
-        //       totalMs,
-        //       description,
-        //       projectId,
-        //       workspaceId: '???',  // ← 現在選択中のワークスペースを取得
-        //     }),
-        //   });
+        // startedAt は「停止時刻 - 実作業時間」で算出(pause 中の時間は含めない)
+        const payload: StopPayload = {
+          startedAt: new Date(now - totalMs).toISOString(),
+          stoppedAt: new Date(now).toISOString(),
+          totalMs,
+          description,
+          projectId,
+        };
 
         set({
           status: 'idle',
@@ -82,6 +89,8 @@ export const useTimer = create<TimerState>()(
           description: '',
           projectId: null,
         });
+
+        return payload;
       },
 
       reset: () =>

@@ -27,6 +27,8 @@ model User {
   passwordHash String
   name         String
   systemRole   SystemRole @default(user)
+  // 停止中ユーザーは null 以外(admin の停止/復元アクションで更新)
+  suspendedAt  DateTime?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
@@ -57,8 +59,22 @@ model Workspace {
   projects Project[]
   entries  TimeEntry[]
   tags     Tag[]
+  invites  WorkspaceInvite[]
 
   @@index([ownerId])
+}
+
+// ワークスペース招待リンク(トークンを URL に埋め込み、受諾でメンバー追加)
+model WorkspaceInvite {
+  token       String        @id @default(cuid())
+  workspaceId String
+  role        WorkspaceRole @default(viewer)
+  expiresAt   DateTime
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
 }
 
 model WorkspaceMember {
@@ -130,4 +146,14 @@ model TimeEntryTag {
   tag   Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([timeEntryId, tagId])
+}
+
+// リフレッシュトークンの BlockList(rotation で無効化した jti を保持)
+// expiresAt はトークン自体の exp。過ぎたらレコードは削除してよい
+model RevokedToken {
+  jti       String   @id
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
 }

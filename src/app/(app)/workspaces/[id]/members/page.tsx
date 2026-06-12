@@ -16,11 +16,10 @@ export default async function MembersPage({ params }: Props) {
   const membership = await getMembership(user.id, id);
   if (!membership) redirect('/workspaces');
 
-  // TODO: ここで `membership.role !== 'owner'` の時の挙動を実装する
-  //  → 推奨:`redirect(/workspaces/${id})` で詳細画面に戻す
-  //  →    本当に owner だけのページなのか、editor も閲覧可かは仕様次第
+  // メンバー管理(ロール変更・削除・招待)は owner 専用のため、
+  // owner 以外はワークスペース一覧へ戻す(詳細画面は存在しない)
   if (membership.role !== 'owner') {
-    redirect(`/workspaces/${id}`);
+    redirect('/workspaces');
   }
 
   return (

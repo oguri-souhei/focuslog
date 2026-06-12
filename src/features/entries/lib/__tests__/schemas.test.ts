@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CreateTimeEntrySchema, isCreateTimeEntry } from '@/features/entries/lib/schemas';
+import {
+  CreateTimeEntrySchema,
+  EntriesQuerySchema,
+  isCreateTimeEntry,
+} from '@/features/entries/lib/schemas';
 
 // 正常系のベース。各テストで一部だけ上書きして使う
 const validEntry = {
@@ -99,6 +103,38 @@ describe('CreateTimeEntrySchema', () => {
 
       expect(result.success).toBe(false);
     });
+  });
+});
+
+describe('EntriesQuerySchema', () => {
+  it('全パラメータ未指定(空オブジェクト)でもパースに成功する', () => {
+    const result = EntriesQuerySchema.safeParse({});
+
+    expect(result.success).toBe(true);
+  });
+
+  it('すべてのパラメータが有効な場合はパースに成功する', () => {
+    const result = EntriesQuerySchema.safeParse({
+      workspaceId: 'workspace-1',
+      projectId: 'project-1',
+      from: '2026-06-01T00:00:00.000Z',
+      to: '2026-06-10T23:59:59.000Z',
+      cursor: 'entry-20',
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('from が ISO 8601 形式でない場合は失敗する', () => {
+    const result = EntriesQuerySchema.safeParse({ from: '2026/06/01' });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('to が ISO 8601 形式でない場合は失敗する', () => {
+    const result = EntriesQuerySchema.safeParse({ to: 'invalid' });
+
+    expect(result.success).toBe(false);
   });
 });
 

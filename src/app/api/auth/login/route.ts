@@ -24,6 +24,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }
 
+    // NOTE: 停止アカウントは 401 と区別して 403 を返す。停止状態の露出はユーザー列挙攻撃の
+    // 材料になり得るが、パスワード検証を通過した本人にしか見えないためリスクは限定的で、
+    // 「認証情報の誤り」と「アカウント停止」を区別できる UX を優先した
+    if (user.suspendedAt) {
+      return NextResponse.json({ error: 'Account suspended' }, { status: 403 });
+    }
+
     const accessToken = await signAccessToken({
       sub: user.id,
       email: user.email,

@@ -2,7 +2,8 @@
 import { prisma } from '@/shared/lib/prisma';
 import { getCurrentUser } from '@/features/auth/lib/getCurrentUser';
 import Link from 'next/link';
-import { Card, CardContent, Typography, Stack, Chip } from '@mui/material';
+import { Card, CardContent, Typography, Stack, Chip, Box } from '@mui/material';
+import { CreateWorkspaceDialog } from './CreateWorkspaceDialog';
 
 export async function WorkspacesList() {
   const user = await getCurrentUser();
@@ -13,9 +14,11 @@ export async function WorkspacesList() {
     include: { workspace: true },
   });
 
-  // TODO: 「+ 新規作成」ボタン
   return (
     <Stack spacing={2}>
+      <Box sx={{ alignSelf: 'flex-end' }}>
+        <CreateWorkspaceDialog />
+      </Box>
       {memberships.map((m) => (
         <Link key={m.workspaceId} href={`/workspaces/${m.workspaceId}/members`}>
           <Card>

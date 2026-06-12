@@ -71,6 +71,22 @@ describe('signRefreshToken / verifyRefreshToken', () => {
 
     expect(await verifyRefreshToken(token)).toBeNull();
   });
+
+  it('jti(UUID)と exp がペイロードに含まれる', async () => {
+    const token = await signRefreshToken('user-1');
+    const verified = await verifyRefreshToken(token);
+
+    // BlockList(RevokedToken)照合に使う jti と、失効日時に使う exp
+    expect(verified?.jti).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(verified?.exp).toBeGreaterThan(Date.now() / 1000);
+  });
+
+  it('2回署名すると jti は毎回異なる(トークンを個別に失効できる)', async () => {
+    const verified1 = await verifyRefreshToken(await signRefreshToken('user-1'));
+    const verified2 = await verifyRefreshToken(await signRefreshToken('user-1'));
+
+    expect(verified1?.jti).not.toBe(verified2?.jti);
+  });
 });
 
 describe('シークレットの分離', () => {

@@ -19,4 +19,7 @@ COPY . .
 
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+# node_modules は匿名ボリュームでホストと分離されているため、
+# 起動のたびにマウント済みスキーマから Prisma Client を再生成してから dev サーバを起動する
+# (これがないとスキーマ変更がコンテナ側クライアントに反映されない)
+CMD ["sh", "-c", "npx prisma generate && exec npm run dev"]

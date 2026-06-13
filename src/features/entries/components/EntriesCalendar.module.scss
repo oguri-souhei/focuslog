@@ -1,0 +1,64 @@
+// カレンダーグリッド(7列・日曜始まり)
+// 色はライト/ダーク両テーマで破綻しないよう、半透明グレーと
+// テーマの primary と同系統の固定色(#3b82f6)だけを使う
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.weekday {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+// 日セル(button のデフォルトスタイルをリセットして自前で描画)
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 72px;
+  padding: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day:hover:enabled {
+  background-color: rgba(128, 128, 128, 0.1);
+}
+
+// 前後の月の日(データ範囲外なので選択不可)
+.day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.selected {
+  border-color: #3b82f6;
+  box-shadow: inset 0 0 0 1px #3b82f6;
+}
+
+.dayNumber {
+  font-size: 0.875rem;
+}
+
+.today {
+  font-weight: 700;
+  color: #3b82f6;
+}
+
+.daySummary {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.7rem;
+  opacity: 0.8;
+}

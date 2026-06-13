@@ -13,7 +13,8 @@ export function useElapsedTime(): number {
   useEffect(() => {
     const compute = () =>
       accumulatedMs + (status === 'running' && startedAt ? Date.now() - startedAt : 0);
-    compute();
+    // 依存変化時に interval を待たず即座に反映するための同期 setState(意図的)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setElapsed(compute());
 
     if (status !== 'running') return;

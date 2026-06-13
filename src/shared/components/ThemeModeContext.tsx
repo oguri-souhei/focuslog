@@ -23,6 +23,8 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
    * 値を反映することで、サーバー HTML とクライアント初回描画の不一致を防ぐ。
    */
   const [mounted, setMounted] = useState(false);
+  // マウント検知の定石。上記 NOTE の通り hydration 回避のための意図的な setState
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
   const mode = mounted ? stored : 'light';
 

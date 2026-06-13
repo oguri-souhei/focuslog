@@ -1,9 +1,9 @@
 // ログイン画面
 import { Suspense } from 'react';
-import Link from 'next/link';
-import { Link as MuiLink, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import { LoginForm } from '@/features/auth/components/LoginForm';
 import { AuthCard } from '@/features/auth/components/AuthCard';
+import { AuthLink } from '@/features/auth/components/AuthLink';
 
 export const metadata = { title: 'ログイン' };
 
@@ -16,10 +16,7 @@ export default function LoginPage() {
         <LoginForm />
       </Suspense>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 2.5, textAlign: 'center' }}>
-        アカウントをお持ちでない方は{' '}
-        <MuiLink component={Link} href="/signup" underline="hover" fontWeight={600}>
-          新規登録
-        </MuiLink>
+        アカウントをお持ちでない方は <AuthLink href="/signup">新規登録</AuthLink>
       </Typography>
     </AuthCard>
   );

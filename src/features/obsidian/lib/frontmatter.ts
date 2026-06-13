@@ -38,6 +38,36 @@ export function mergeFrontmatter(content: string | null, patch: Record<string, n
   return matter.stringify(parsed.content, data);
 }
 
+// Moment(Obsidian)形式の日付トークンを date-fns トークンへ変換する対応表。
+// Obsidian のデイリーノート書式は Moment 構文だが、本実装は date-fns で整形するため、
+// 食い違うトークンだけを置き換える(yyyy/MM/dd など date-fns と同じものは素通し)。
+const MOMENT_TO_DATE_FNS: Record<string, string> = {
+  YYYY: 'yyyy',
+  YY: 'yy',
+  dddd: 'EEEE',
+  ddd: 'EEE',
+  Do: 'do',
+  DD: 'dd',
+  D: 'd',
+};
+// 長いトークンを優先してマッチさせる(YYYY を YY より先に、DD/Do を D より先に)
+const MOMENT_TOKEN = /YYYY|YY|dddd|ddd|Do|DD|D/g;
+
+// Obsidian/Moment 形式の日付書式を date-fns 形式へ変換する。
+// 対応トークン: YYYY/YY(年)・MM/M(月, 両者共通)・DD/D/Do(日)・dddd/ddd(曜日)。
+// 未対応のトークンはそのまま渡すため、解釈不能なら date-fns 側で例外になる。
+export function momentToDateFns(dateFormat: string): string {
+  return dateFormat.replace(MOMENT_TOKEN, (token) => MOMENT_TO_DATE_FNS[token] ?? token);
+}
+
+// 先頭の "~" / "~/" をホームディレクトリへ展開する(Node の fs は ~ を展開しない)。
+// home は呼び出し側が os.homedir() などで与える(この関数自体は純粋)。
+export function expandTilde(filePath: string, home: string): string {
+  if (filePath === '~') return home;
+  if (filePath.startsWith('~/')) return path.join(home, filePath.slice(2));
+  return filePath;
+}
+
 // デイリーノートの絶対パスを組み立てる(vaultPath / folder / <日付>.md)
 export function dailyNoteFilePath(
   vaultPath: string,
@@ -45,6 +75,6 @@ export function dailyNoteFilePath(
   date: Date,
   dateFormat: string,
 ): string {
-  const fileName = `${format(date, dateFormat)}.md`;
+  const fileName = `${format(date, momentToDateFns(dateFormat))}.md`;
   return path.join(vaultPath, folder, fileName);
 }

@@ -5,6 +5,8 @@ import {
   buildFrontmatterPatch,
   mergeFrontmatter,
   dailyNoteFilePath,
+  momentToDateFns,
+  expandTilde,
 } from '@/features/obsidian/lib/frontmatter';
 
 describe('msToHours', () => {
@@ -105,5 +107,50 @@ describe('dailyNoteFilePath', () => {
   it('日付書式に従ってファイル名を作る', () => {
     const date = new Date(2026, 5, 13);
     expect(dailyNoteFilePath('/vault', '', date, 'yyyy/MM/dd')).toBe('/vault/2026/06/13.md');
+  });
+
+  it('Obsidian/Moment 形式の日付書式でもファイル名を作れる(date-fns で throw しない)', () => {
+    const date = new Date(2026, 5, 13); // 土曜
+    // Obsidian の既定デイリーノート書式は Moment 構文。これをそのまま受け付ける。
+    expect(dailyNoteFilePath('/vault', '', date, 'YYYY-MM-DD (ddd)')).toBe(
+      '/vault/2026-06-13 (Sat).md',
+    );
+  });
+});
+
+describe('momentToDateFns', () => {
+  it('Obsidian の既定書式 YYYY-MM-DD を date-fns トークンへ変換する', () => {
+    expect(momentToDateFns('YYYY-MM-DD')).toBe('yyyy-MM-dd');
+  });
+
+  it('曜日(ddd / dddd)を date-fns の EEE / EEEE へ変換する', () => {
+    expect(momentToDateFns('YYYY-MM-DD (ddd)')).toBe('yyyy-MM-dd (EEE)');
+    expect(momentToDateFns('dddd')).toBe('EEEE');
+  });
+
+  it('序数の Do と 2桁年 YY も変換する', () => {
+    expect(momentToDateFns('YY-MM-Do')).toBe('yy-MM-do');
+  });
+
+  it('既に date-fns 形式のトークンはそのまま通す', () => {
+    expect(momentToDateFns('yyyy/MM/dd')).toBe('yyyy/MM/dd');
+  });
+});
+
+describe('expandTilde', () => {
+  it('先頭の ~/ をホームディレクトリへ展開する', () => {
+    expect(expandTilde('~/obsidian-vault', '/Users/me')).toBe('/Users/me/obsidian-vault');
+  });
+
+  it('~ 単体はホームディレクトリそのもの', () => {
+    expect(expandTilde('~', '/Users/me')).toBe('/Users/me');
+  });
+
+  it('絶対パスはそのまま返す', () => {
+    expect(expandTilde('/abs/vault', '/Users/me')).toBe('/abs/vault');
+  });
+
+  it('~ で始まらないパスはそのまま返す', () => {
+    expect(expandTilde('relative/vault', '/Users/me')).toBe('relative/vault');
   });
 });

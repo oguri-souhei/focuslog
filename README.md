@@ -48,9 +48,12 @@ focuslog/
 
 ### 1. 依存パッケージのインストール
 
+パッケージマネージャは **pnpm**(Node 同梱の corepack で有効化できる)。
+
 ```bash
 cd focuslog
-npm install
+corepack enable            # package.json の packageManager 指定 pnpm を有効化
+pnpm install
 ```
 
 ### 2. 環境変数
@@ -69,10 +72,10 @@ openssl rand -base64 32
 ### 3. Docker で起動
 
 ```bash
-docker compose up -d db    # DB だけ先に起動
-npx prisma migrate dev     # マイグレーション
-npm run prisma:seed        # シードデータ投入
-docker compose up app      # アプリ起動(ホストの npm install 済みなら npm run dev でも可)
+docker compose up -d db        # DB だけ先に起動
+pnpm exec prisma migrate dev   # マイグレーション
+pnpm prisma:seed               # シードデータ投入
+docker compose up app          # アプリ起動(ホストの pnpm install 済みなら pnpm dev でも可)
 ```
 
 http://localhost:3000 でアクセス。
@@ -80,15 +83,15 @@ http://localhost:3000 でアクセス。
 ### 4. 開発コマンド
 
 ```bash
-npm run dev              # 開発サーバ
-npm run lint             # ESLint
-npm run format           # Prettier 適用
-npm run typecheck        # TS 型チェック
-npm test                 # Vitest(watch)
-npm run test:run         # Vitest(1回実行)
-npm run test:coverage    # カバレッジ計測
-npm run analyze          # Bundle Analyzer(本番ビルド + 計測)
-npm run prisma:studio    # Prisma Studio(DB GUI)
+pnpm dev                 # 開発サーバ
+pnpm lint                # ESLint
+pnpm format              # Prettier 適用
+pnpm typecheck           # TS 型チェック
+pnpm test                # Vitest(watch)
+pnpm test:run            # Vitest(1回実行)
+pnpm test:coverage       # カバレッジ計測
+pnpm analyze             # Bundle Analyzer(本番ビルド + 計測)
+pnpm prisma:studio       # Prisma Studio(DB GUI)
 ```
 
 ## TODO 一覧(ロジック実装すべき箇所)
@@ -129,13 +132,14 @@ npm run prisma:studio    # Prisma Studio(DB GUI)
 - [ ] `src/features/auth/components/SettingsPanel.tsx` — テーマ反映ロジック
 - [ ] `prisma/seed.ts` — 過去30日分のサンプルデータ100件生成
 - [ ] テスト追加(現状は formatDuration、permissions、useLocalStorage の3本だけ)
-- [ ] @next/bundle-analyzer で Before/After 計測(`npm run analyze`)
+- [ ] @next/bundle-analyzer で Before/After 計測(`pnpm analyze`)
 
 ## 起動チェック手順
 
 ```bash
 # 1. 依存インストール
-npm install
+corepack enable
+pnpm install
 
 # 2. .env 作成
 cp .env.example .env
@@ -144,14 +148,14 @@ cp .env.example .env
 docker compose up -d db
 
 # 4. Prisma migrate + generate
-npx prisma migrate dev --name init
-npx prisma generate
+pnpm exec prisma migrate dev --name init
+pnpm exec prisma generate
 
 # 5. Seed
-npm run prisma:seed
+pnpm prisma:seed
 
 # 6. 開発サーバ
-npm run dev
+pnpm dev
 ```
 
 ## アピールポイント(プレゼン用)

@@ -11,25 +11,26 @@ FocusLog — 時間記録(タイムトラッキング)アプリ。Next.js 15 (Ap
 ## コマンド
 
 ```bash
-# 初回セットアップ
+# 初回セットアップ(パッケージマネージャは pnpm。corepack enable で有効化推奨)
 cp .env.example .env           # NEXTAUTH_SECRET 等を設定
+pnpm install                   # 依存インストール
 docker compose up -d db        # PostgreSQL 起動
-npx prisma migrate dev         # マイグレーション + Client 生成
+pnpm exec prisma migrate dev   # マイグレーション + Client 生成
 
-npm run dev                    # 開発サーバ (http://localhost:3000)
-npm run build                  # 本番ビルド(lint も実行される)
-npm run lint                   # ESLint(lint:fix で自動修正)
-npm run format:check           # Prettier チェック(format で書き込み)
-npm run typecheck              # tsc --noEmit
+pnpm dev                       # 開発サーバ (http://localhost:3000)
+pnpm build                     # 本番ビルド(lint も実行される)
+pnpm lint                      # ESLint(lint:fix で自動修正)
+pnpm format:check              # Prettier チェック(format で書き込み)
+pnpm typecheck                 # tsc --noEmit
 
-npm run test                   # Vitest(watch モード)
-npm run test:run               # 一括実行
-npx vitest run src/features/auth/lib/__tests__/jwt.test.ts   # 単一ファイル
-npm run test:coverage          # カバレッジ
+pnpm test                      # Vitest(watch モード)
+pnpm test:run                  # 一括実行
+pnpm exec vitest run src/features/auth/lib/__tests__/jwt.test.ts   # 単一ファイル
+pnpm test:coverage             # カバレッジ
 
-npm run prisma:generate        # Prisma Client 再生成(schema 変更後)
-npm run prisma:migrate         # migrate dev
-npm run prisma:seed            # シードデータ投入
+pnpm prisma:generate           # Prisma Client 再生成(schema 変更後)
+pnpm prisma:migrate            # migrate dev
+pnpm prisma:seed               # シードデータ投入
 ```
 
 CI(`.github/workflows/ci.yml`)は lint → format:check → typecheck → test → build を全て実行する。コミット時は husky + lint-staged が staged ファイルに `eslint --fix` と `prettier --write` を自動適用する。

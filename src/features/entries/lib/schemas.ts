@@ -19,11 +19,14 @@ function isStoppedAfterStarted(data: { startedAt: string; stoppedAt: string }): 
 }
 const STOPPED_AFTER_STARTED_MESSAGE = '終了時刻は開始時刻より後にしてください';
 
-// PATCH /api/entries/[id] 用(時刻の編集)。totalMs はサーバー側で再計算する
+// PATCH /api/entries/[id] 用(時刻・プロジェクト・作業内容の編集)。totalMs はサーバー側で再計算する。
+// projectId / description は任意(省略時は未更新)。projectId=null は「未分類」を表す。
 export const UpdateTimeEntrySchema = z
   .object({
     startedAt: z.string().datetime(),
     stoppedAt: z.string().datetime(),
+    projectId: z.string().nullable().optional(),
+    description: z.string().max(500).nullable().optional(),
   })
   .refine(isStoppedAfterStarted, {
     message: STOPPED_AFTER_STARTED_MESSAGE,
@@ -32,18 +35,22 @@ export const UpdateTimeEntrySchema = z
 
 export type UpdateTimeEntry = z.infer<typeof UpdateTimeEntrySchema>;
 
-// 時刻編集フォーム用(datetime-local の値。タイムゾーンなしのため API へは ISO 8601 に変換して送る)
-export const EditEntryTimeFormSchema = z
+// エントリ編集フォーム用(datetime-local の値 + プロジェクト/作業内容)。
+// API へは時刻を ISO 8601 に、projectId は ''→null に変換して送る。
+export const EditEntryFormSchema = z
   .object({
     startedAt: z.string().min(1, '開始時刻を入力してください'),
     stoppedAt: z.string().min(1, '終了時刻を入力してください'),
+    // '' は「未分類」を表す(送信時に null へ正規化)
+    projectId: z.string(),
+    description: z.string().max(500, '作業内容は500文字以内で入力してください'),
   })
   .refine(isStoppedAfterStarted, {
     message: STOPPED_AFTER_STARTED_MESSAGE,
     path: ['stoppedAt'],
   });
 
-export type EditEntryTimeForm = z.infer<typeof EditEntryTimeFormSchema>;
+export type EditEntryForm = z.infer<typeof EditEntryFormSchema>;
 
 // GET /api/entries のクエリパラメータ(すべて任意)
 export const EntriesQuerySchema = z.object({

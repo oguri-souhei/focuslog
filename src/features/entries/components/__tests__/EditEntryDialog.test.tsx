@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -32,10 +32,19 @@ function setInputValue(label: string, value: string) {
 }
 
 describe('EditEntryDialog', () => {
+  // ダイアログはプロジェクト選択のため現在ワークスペースを取得する(/api/projects は handlers.ts に既定義)
+  beforeEach(() => {
+    server.use(
+      http.get('/api/workspaces/current', () =>
+        HttpResponse.json({ workspace: { id: 'ws1', name: '個人', role: 'owner' } }),
+      ),
+    );
+  });
+
   it('対象エントリの開始・終了時刻が初期値として表示される', () => {
     renderWithQuery(<EditEntryDialog open onClose={() => {}} entry={mockEntry} />);
 
-    expect(screen.getByRole('heading', { name: '時刻を編集' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'エントリを編集' })).toBeInTheDocument();
     expect(screen.getByLabelText('開始時刻')).toHaveValue('2026-06-10T10:00');
     expect(screen.getByLabelText('終了時刻')).toHaveValue('2026-06-10T11:00');
   });
@@ -58,11 +67,38 @@ describe('EditEntryDialog', () => {
     await user.click(screen.getByRole('button', { name: '保存' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    // datetime-local(ローカル時刻)→ ISO 8601(UTC)に変換されて送信される
+    // datetime-local(ローカル時刻)→ ISO 8601(UTC)に変換されて送信される。
+    // project / description は未変更でも送信される(projectId は未分類=null)
     expect(requestBody).toEqual({
       startedAt: new Date('2026-06-10T09:30').toISOString(),
       stoppedAt: new Date('2026-06-10T11:30').toISOString(),
+      projectId: null,
+      description: '設計レビュー',
     });
+  });
+
+  it('プロジェクトと作業内容を変更して送信できる', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    let requestBody: unknown = null;
+    server.use(
+      http.patch('/api/entries/e1', async ({ request }) => {
+        requestBody = await request.json();
+        return HttpResponse.json({ entry: { ...mockEntry } });
+      }),
+    );
+
+    renderWithQuery(<EditEntryDialog open onClose={onClose} entry={mockEntry} />);
+
+    // プロジェクトを選択(MUI Select はクリックで listbox を開く)
+    await user.click(await screen.findByLabelText('プロジェクト'));
+    await user.click(await screen.findByRole('option', { name: '学習' }));
+    // 作業内容を変更
+    setInputValue('作業内容', '設計レビュー(改訂)');
+    await user.click(screen.getByRole('button', { name: '保存' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(requestBody).toMatchObject({ projectId: 'p1', description: '設計レビュー(改訂)' });
   });
 
   it('終了時刻が開始時刻以前の場合はバリデーションエラーを表示し、送信しない', async () => {

@@ -138,7 +138,7 @@ export function EntriesList() {
                     {entry.stoppedAt && (
                       <IconButton
                         size="small"
-                        aria-label={`${entry.description ?? '(無題)'} の時刻を編集`}
+                        aria-label={`${entry.description ?? '(無題)'} を編集`}
                         onClick={() => setEditingEntry(entry)}
                       >
                         <EditIcon fontSize="small" />

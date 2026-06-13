@@ -137,9 +137,9 @@ describe('EntriesList', () => {
 
     renderWithQuery(<EntriesList />);
 
-    await user.click(await screen.findByRole('button', { name: '設計レビュー の時刻を編集' }));
+    await user.click(await screen.findByRole('button', { name: '設計レビュー を編集' }));
 
-    expect(await screen.findByRole('heading', { name: '時刻を編集' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'エントリを編集' })).toBeInTheDocument();
     expect(screen.getByLabelText('開始時刻')).toHaveValue('2026-06-10T10:00');
     expect(screen.getByLabelText('終了時刻')).toHaveValue('2026-06-10T11:00');
   });
@@ -166,9 +166,7 @@ describe('EntriesList', () => {
     renderWithQuery(<EntriesList />);
 
     expect(await screen.findByText('計測中の作業')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: '計測中の作業 の時刻を編集' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '計測中の作業 を編集' })).not.toBeInTheDocument();
   });
 
   it('取得失敗時はエラーメッセージを表示する', async () => {

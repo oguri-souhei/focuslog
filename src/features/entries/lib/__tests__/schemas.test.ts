@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CreateTimeEntrySchema,
-  EditEntryTimeFormSchema,
+  EditEntryFormSchema,
   EntriesQuerySchema,
   isCreateTimeEntry,
   UpdateTimeEntrySchema,
@@ -121,6 +121,26 @@ describe('UpdateTimeEntrySchema', () => {
 
       expect(result.success).toBe(true);
     });
+
+    it('projectId と description を含めてもパースに成功する(任意フィールド)', () => {
+      const result = UpdateTimeEntrySchema.safeParse({
+        ...validUpdate,
+        projectId: 'project-1',
+        description: 'メモ',
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it('projectId / description は null を許容する(未分類・空)', () => {
+      const result = UpdateTimeEntrySchema.safeParse({
+        ...validUpdate,
+        projectId: null,
+        description: null,
+      });
+
+      expect(result.success).toBe(true);
+    });
   });
 
   describe('異常系', () => {
@@ -160,24 +180,47 @@ describe('UpdateTimeEntrySchema', () => {
 
       expect(result.success).toBe(false);
     });
+
+    it('description が500文字を超える場合は失敗する', () => {
+      const result = UpdateTimeEntrySchema.safeParse({
+        ...validUpdate,
+        description: 'あ'.repeat(501),
+      });
+
+      expect(result.success).toBe(false);
+    });
   });
 });
 
-describe('EditEntryTimeFormSchema', () => {
-  // 正常系のベース(datetime-local 入力の値。タイムゾーンなし・分単位)
+describe('EditEntryFormSchema', () => {
+  // 正常系のベース(datetime-local 入力の値 + プロジェクト/作業内容)
   const validForm = {
     startedAt: '2026-06-10T09:00',
     stoppedAt: '2026-06-10T10:30',
+    projectId: 'project-1',
+    description: '集中作業',
   };
 
   it('datetime-local 形式の値でパースに成功する', () => {
-    const result = EditEntryTimeFormSchema.safeParse(validForm);
+    const result = EditEntryFormSchema.safeParse(validForm);
 
     expect(result.success).toBe(true);
   });
 
+  it('projectId が空文字(未分類)・description が空でもパースに成功する', () => {
+    const result = EditEntryFormSchema.safeParse({ ...validForm, projectId: '', description: '' });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('description が500文字を超える場合は失敗する', () => {
+    const result = EditEntryFormSchema.safeParse({ ...validForm, description: 'あ'.repeat(501) });
+
+    expect(result.success).toBe(false);
+  });
+
   it('終了時刻が開始時刻以前の場合は失敗し、stoppedAt にエラーが付く', () => {
-    const result = EditEntryTimeFormSchema.safeParse({
+    const result = EditEntryFormSchema.safeParse({
       ...validForm,
       stoppedAt: '2026-06-10T09:00',
     });
@@ -190,13 +233,13 @@ describe('EditEntryTimeFormSchema', () => {
   });
 
   it('開始時刻が空の場合は失敗する', () => {
-    const result = EditEntryTimeFormSchema.safeParse({ ...validForm, startedAt: '' });
+    const result = EditEntryFormSchema.safeParse({ ...validForm, startedAt: '' });
 
     expect(result.success).toBe(false);
   });
 
   it('終了時刻が空の場合は失敗する', () => {
-    const result = EditEntryTimeFormSchema.safeParse({ ...validForm, stoppedAt: '' });
+    const result = EditEntryFormSchema.safeParse({ ...validForm, stoppedAt: '' });
 
     expect(result.success).toBe(false);
   });

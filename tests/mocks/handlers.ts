@@ -12,6 +12,10 @@ export const handlers = [
     });
   }),
 
+  http.get('/api/workspaces/current', () => {
+    return HttpResponse.json({ workspace: { id: 'ws1', name: '個人', role: 'owner' } });
+  }),
+
   http.post('/api/entries', async ({ request }) => {
     const body = await request.json();
     return HttpResponse.json({ entry: { id: 'new', ...(body as object) } }, { status: 201 });

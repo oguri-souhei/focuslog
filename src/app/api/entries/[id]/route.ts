@@ -42,14 +42,33 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'Cannot edit a running entry' }, { status: 400 });
   }
 
+  const { projectId, description } = parsed.data;
   const startedAt = new Date(parsed.data.startedAt);
   const stoppedAt = new Date(parsed.data.stoppedAt);
+
+  // projectId 指定時は同じワークスペースのプロジェクトかを検証(他 WS のプロジェクトへの付け替えを防ぐ)
+  if (projectId) {
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, workspaceId: entry.workspaceId },
+      select: { id: true },
+    });
+    if (!project) {
+      return NextResponse.json({ error: 'Invalid project' }, { status: 400 });
+    }
+  }
 
   // totalMs は編集後の時刻から再計算する
   // (タイマー停止時も startedAt = stoppedAt - totalMs で保存されるため整合する)
   const updated = await prisma.timeEntry.update({
     where: { id },
-    data: { startedAt, stoppedAt, totalMs: stoppedAt.getTime() - startedAt.getTime() },
+    data: {
+      startedAt,
+      stoppedAt,
+      totalMs: stoppedAt.getTime() - startedAt.getTime(),
+      // projectId / description は任意。省略時(undefined)は更新しない
+      ...(projectId !== undefined ? { projectId } : {}),
+      ...(description !== undefined ? { description } : {}),
+    },
   });
 
   return NextResponse.json({ entry: updated });

@@ -13,6 +13,38 @@ export const CreateTimeEntrySchema = z.object({
 
 export type CreateTimeEntry = z.infer<typeof CreateTimeEntrySchema>;
 
+// stoppedAt > startedAt の整合性チェック(API スキーマとフォームスキーマで共用)
+function isStoppedAfterStarted(data: { startedAt: string; stoppedAt: string }): boolean {
+  return new Date(data.stoppedAt).getTime() > new Date(data.startedAt).getTime();
+}
+const STOPPED_AFTER_STARTED_MESSAGE = '終了時刻は開始時刻より後にしてください';
+
+// PATCH /api/entries/[id] 用(時刻の編集)。totalMs はサーバー側で再計算する
+export const UpdateTimeEntrySchema = z
+  .object({
+    startedAt: z.string().datetime(),
+    stoppedAt: z.string().datetime(),
+  })
+  .refine(isStoppedAfterStarted, {
+    message: STOPPED_AFTER_STARTED_MESSAGE,
+    path: ['stoppedAt'],
+  });
+
+export type UpdateTimeEntry = z.infer<typeof UpdateTimeEntrySchema>;
+
+// 時刻編集フォーム用(datetime-local の値。タイムゾーンなしのため API へは ISO 8601 に変換して送る)
+export const EditEntryTimeFormSchema = z
+  .object({
+    startedAt: z.string().min(1, '開始時刻を入力してください'),
+    stoppedAt: z.string().min(1, '終了時刻を入力してください'),
+  })
+  .refine(isStoppedAfterStarted, {
+    message: STOPPED_AFTER_STARTED_MESSAGE,
+    path: ['stoppedAt'],
+  });
+
+export type EditEntryTimeForm = z.infer<typeof EditEntryTimeFormSchema>;
+
 // GET /api/entries のクエリパラメータ(すべて任意)
 export const EntriesQuerySchema = z.object({
   workspaceId: z.string().optional(),

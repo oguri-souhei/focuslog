@@ -12,7 +12,8 @@ export type Entry = {
   project: { id: string; name: string; color: string } | null;
 };
 
-type EntriesPage = {
+// useMonthEntries(カレンダー表示)でも同じレスポンス型を使うため export する
+export type EntriesPage = {
   entries: Entry[];
   nextCursor: string | null;
 };

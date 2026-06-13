@@ -43,14 +43,10 @@ export function usePipWindow(): UsePipWindow {
     setPipWindow(w);
   }, [reset]);
 
-  // タブに戻ってきたら(= 元のページが可視に復帰)PIP は不要なので自動で閉じる
-  useEffect(() => {
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') close();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [close]);
+  // NOTE: 以前は visibilitychange で「タブに戻ったら閉じる」処理を入れていたが、
+  // PIP の目的(タブを離れている間こそ表示し続ける)に反し、可視/フォーカスの遷移で
+  // PIP が消える不具合になっていたため撤去した。閉じるのは停止(idle)/手動クローズ/
+  // アンマウントのみ(idle は TimerPanel、手動クローズは下の pagehide で同期)。
 
   // アンマウント時に開いたままのウィンドウを閉じる
   useEffect(() => {

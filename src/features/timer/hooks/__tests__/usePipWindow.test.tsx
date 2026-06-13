@@ -75,7 +75,7 @@ describe('usePipWindow', () => {
     expect(result.current.pipWindow).toBeNull();
   });
 
-  it('タブに戻る(visibilitychange→visible)と自動で閉じる', async () => {
+  it('visibilitychange(タブ切替)では PIP を閉じない(タブを離れても表示し続ける)', async () => {
     const fakeWin = makeFakeWindow();
     installPip(fakeWin);
 
@@ -85,13 +85,14 @@ describe('usePipWindow', () => {
     });
     expect(result.current.pipWindow).toBe(fakeWin);
 
-    // jsdom の visibilityState は既定で 'visible'
+    // PIP の目的はタブを離れている間も表示し続けること。
+    // opener の可視状態が変わっても PIP は閉じてはならない。
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
 
-    expect(fakeWin.close).toHaveBeenCalled();
-    expect(result.current.pipWindow).toBeNull();
+    expect(fakeWin.close).not.toHaveBeenCalled();
+    expect(result.current.pipWindow).toBe(fakeWin);
   });
 
   it('ユーザーが手動で閉じる(pagehide)と pipWindow が null に戻る', async () => {

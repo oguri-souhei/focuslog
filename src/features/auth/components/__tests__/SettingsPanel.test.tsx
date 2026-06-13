@@ -63,4 +63,28 @@ describe('SettingsPanel', () => {
     expect(screen.getByRole('checkbox', { name: 'ダークモード' })).toBeChecked();
     expect(screen.getByTestId('palette-mode')).toHaveTextContent('dark');
   });
+
+  it('PIP 設定: 初期表示はスイッチ OFF', () => {
+    renderWithTheme(<SettingsPanel />);
+
+    expect(screen.getByRole('checkbox', { name: 'タイマーを PIP で表示する' })).not.toBeChecked();
+  });
+
+  it('PIP 設定: スイッチ ON で localStorage に保存される', async () => {
+    const user = userEvent.setup();
+    renderWithTheme(<SettingsPanel />);
+
+    await user.click(screen.getByRole('checkbox', { name: 'タイマーを PIP で表示する' }));
+
+    expect(screen.getByRole('checkbox', { name: 'タイマーを PIP で表示する' })).toBeChecked();
+    expect(localStorage.getItem('focuslog-pip-enabled')).toBe('true');
+  });
+
+  it('PIP 設定: localStorage に true が保存済みならマウント後に ON で表示される', () => {
+    localStorage.setItem('focuslog-pip-enabled', JSON.stringify(true));
+
+    renderWithTheme(<SettingsPanel />);
+
+    expect(screen.getByRole('checkbox', { name: 'タイマーを PIP で表示する' })).toBeChecked();
+  });
 });

@@ -12,7 +12,7 @@ type Props = { params: Promise<{ handle: string }> };
 // - 認証不要の公開ページで全閲覧者に同じ内容を返す → リクエスト毎の SSR は過剰
 // - 集計値(月間合計・ストリーク)の更新頻度は低く、1時間の鮮度遅延は許容できる
 // - 静的 HTML を返せるため OGP クローラ(SNS シェア時のプレビュー取得)にも高速・安定して応答できる
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;

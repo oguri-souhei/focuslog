@@ -1,0 +1,63 @@
+// 草(コントリビューション)ヒートマップ。
+// 色はライト/ダーク両テーマで破綻しないよう、半透明グレー(記録なし)と
+// テーマ primary 同系の固定色 #3b82f6 の濃度違いだけを使う(EntriesCalendar と同じ方針)。
+
+.container {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto; // 画面幅が足りないときは横スクロール
+  padding-bottom: 4px;
+}
+
+.weekdays {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.weekdayLabel {
+  height: 12px;
+  line-height: 12px;
+  padding-right: 2px;
+  font-size: 0.65rem;
+  text-align: right;
+  opacity: 0.6;
+}
+
+.grid {
+  display: flex;
+  gap: 3px;
+}
+
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+// 日セル(範囲内・記録なし = level 0 の半透明グレーが既定)
+.cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background-color: rgba(128, 128, 128, 0.12);
+}
+
+// 範囲外(年初より前 / now より後)のプレースホルダは透明
+.cell[data-empty='true'] {
+  background-color: transparent;
+}
+
+.cell[data-level='1'] {
+  background-color: rgba(59, 130, 246, 0.3);
+}
+.cell[data-level='2'] {
+  background-color: rgba(59, 130, 246, 0.5);
+}
+.cell[data-level='3'] {
+  background-color: rgba(59, 130, 246, 0.7);
+}
+.cell[data-level='4'] {
+  background-color: rgba(59, 130, 246, 1);
+}

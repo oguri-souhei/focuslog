@@ -11,16 +11,19 @@ import {
   Button,
   Card,
   CardContent,
+  IconButton,
   MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
-import { useEntries } from '@/features/entries/hooks/useEntries';
+import EditIcon from '@mui/icons-material/Edit';
+import { useEntries, type Entry } from '@/features/entries/hooks/useEntries';
 import { groupEntriesByDay } from '@/features/entries/lib/groupEntriesByDay';
 import { formatDuration } from '@/features/timer/lib/formatDuration';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { EntriesListSkeleton } from './EntriesListSkeleton';
+import { EditEntryDialog } from './EditEntryDialog';
 
 // 時間表示は等幅フォント + tabular-nums で桁を揃える
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, "Roboto Mono", monospace';
@@ -28,6 +31,8 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, "Roboto Mono", monospace';
 export function EntriesList() {
   // '' = すべてのプロジェクト
   const [projectId, setProjectId] = useState('');
+  // 時刻編集ダイアログの対象エントリ(null なら閉じる)
+  const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
   const { data: projectsData } = useProjects();
   const { data, isPending, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useEntries({
     projectId: projectId || undefined,
@@ -87,7 +92,7 @@ export function EntriesList() {
           <Stack spacing={1}>
             {group.entries.map((entry) => (
               <Card key={entry.id}>
-                {/* 左: 作業内容 + プロジェクト / 右: 計測時間(等幅で揃える) */}
+                {/* 左: 作業内容 + プロジェクト / 右: 計測時間(等幅で揃える)+ 編集ボタン */}
                 <CardContent
                   sx={{
                     display: 'flex',
@@ -118,17 +123,28 @@ export function EntriesList() {
                       </Typography>
                     </Stack>
                   </Box>
-                  <Typography
-                    sx={{
-                      fontFamily: MONO,
-                      fontVariantNumeric: 'tabular-nums',
-                      fontWeight: 600,
-                      color: 'text.secondary',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {formatDuration(entry.totalMs)}
-                  </Typography>
+                  <Stack direction="row" spacing={0.5} alignItems="center" sx={{ flexShrink: 0 }}>
+                    <Typography
+                      sx={{
+                        fontFamily: MONO,
+                        fontVariantNumeric: 'tabular-nums',
+                        fontWeight: 600,
+                        color: 'text.secondary',
+                      }}
+                    >
+                      {formatDuration(entry.totalMs)}
+                    </Typography>
+                    {/* 実行中(stoppedAt が null)のエントリはタイマー管理中のため編集不可 */}
+                    {entry.stoppedAt && (
+                      <IconButton
+                        size="small"
+                        aria-label={`${entry.description ?? '(無題)'} の時刻を編集`}
+                        onClick={() => setEditingEntry(entry)}
+                      >
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                    )}
+                  </Stack>
                 </CardContent>
               </Card>
             ))}
@@ -141,6 +157,12 @@ export function EntriesList() {
           {isFetchingNextPage ? '読み込み中…' : 'もっと見る'}
         </Button>
       )}
+
+      <EditEntryDialog
+        open={!!editingEntry}
+        onClose={() => setEditingEntry(null)}
+        entry={editingEntry}
+      />
     </Stack>
   );
 }

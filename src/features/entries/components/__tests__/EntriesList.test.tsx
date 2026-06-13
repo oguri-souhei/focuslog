@@ -129,6 +129,48 @@ describe('EntriesList', () => {
     expect(screen.queryByText('設計レビュー')).not.toBeInTheDocument();
   });
 
+  it('編集ボタンで時刻編集ダイアログが開き、対象エントリの時刻が表示される', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('/api/entries', () => HttpResponse.json({ entries: mockEntries, nextCursor: null })),
+    );
+
+    renderWithQuery(<EntriesList />);
+
+    await user.click(await screen.findByRole('button', { name: '設計レビュー の時刻を編集' }));
+
+    expect(await screen.findByRole('heading', { name: '時刻を編集' })).toBeInTheDocument();
+    expect(screen.getByLabelText('開始時刻')).toHaveValue('2026-06-10T10:00');
+    expect(screen.getByLabelText('終了時刻')).toHaveValue('2026-06-10T11:00');
+  });
+
+  it('実行中(stoppedAt が null)のエントリには編集ボタンを表示しない', async () => {
+    server.use(
+      http.get('/api/entries', () =>
+        HttpResponse.json({
+          entries: [
+            {
+              id: 'e4',
+              startedAt: '2026-06-10T12:00:00',
+              stoppedAt: null,
+              totalMs: 0,
+              description: '計測中の作業',
+              project: null,
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithQuery(<EntriesList />);
+
+    expect(await screen.findByText('計測中の作業')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '計測中の作業 の時刻を編集' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('取得失敗時はエラーメッセージを表示する', async () => {
     server.use(http.get('/api/entries', () => new HttpResponse(null, { status: 500 })));
 

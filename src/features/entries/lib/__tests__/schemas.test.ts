@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   CreateTimeEntrySchema,
+  EditEntryTimeFormSchema,
   EntriesQuerySchema,
   isCreateTimeEntry,
+  UpdateTimeEntrySchema,
 } from '@/features/entries/lib/schemas';
 
 // 正常系のベース。各テストで一部だけ上書きして使う
@@ -103,6 +105,100 @@ describe('CreateTimeEntrySchema', () => {
 
       expect(result.success).toBe(false);
     });
+  });
+});
+
+describe('UpdateTimeEntrySchema', () => {
+  // 正常系のベース(API へ送る ISO 8601 形式)
+  const validUpdate = {
+    startedAt: '2026-06-10T09:00:00.000Z',
+    stoppedAt: '2026-06-10T10:30:00.000Z',
+  };
+
+  describe('正常系', () => {
+    it('開始時刻より終了時刻が後ならパースに成功する', () => {
+      const result = UpdateTimeEntrySchema.safeParse(validUpdate);
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe('異常系', () => {
+    it('終了時刻が開始時刻より前の場合は失敗する', () => {
+      const result = UpdateTimeEntrySchema.safeParse({
+        ...validUpdate,
+        stoppedAt: '2026-06-10T08:00:00.000Z',
+      });
+
+      expect(result.success).toBe(false);
+    });
+
+    it('終了時刻が開始時刻と同じ場合は失敗し、stoppedAt にエラーが付く', () => {
+      const result = UpdateTimeEntrySchema.safeParse({
+        ...validUpdate,
+        stoppedAt: validUpdate.startedAt,
+      });
+
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.path).toEqual(['stoppedAt']);
+        expect(result.error.issues[0]?.message).toBe('終了時刻は開始時刻より後にしてください');
+      }
+    });
+
+    it('startedAt が ISO 8601 形式でない場合は失敗する', () => {
+      const result = UpdateTimeEntrySchema.safeParse({
+        ...validUpdate,
+        startedAt: '2026/06/10 09:00',
+      });
+
+      expect(result.success).toBe(false);
+    });
+
+    it('stoppedAt がない場合は失敗する(null での部分更新は不可)', () => {
+      const result = UpdateTimeEntrySchema.safeParse({ startedAt: validUpdate.startedAt });
+
+      expect(result.success).toBe(false);
+    });
+  });
+});
+
+describe('EditEntryTimeFormSchema', () => {
+  // 正常系のベース(datetime-local 入力の値。タイムゾーンなし・分単位)
+  const validForm = {
+    startedAt: '2026-06-10T09:00',
+    stoppedAt: '2026-06-10T10:30',
+  };
+
+  it('datetime-local 形式の値でパースに成功する', () => {
+    const result = EditEntryTimeFormSchema.safeParse(validForm);
+
+    expect(result.success).toBe(true);
+  });
+
+  it('終了時刻が開始時刻以前の場合は失敗し、stoppedAt にエラーが付く', () => {
+    const result = EditEntryTimeFormSchema.safeParse({
+      ...validForm,
+      stoppedAt: '2026-06-10T09:00',
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(['stoppedAt']);
+      expect(result.error.issues[0]?.message).toBe('終了時刻は開始時刻より後にしてください');
+    }
+  });
+
+  it('開始時刻が空の場合は失敗する', () => {
+    const result = EditEntryTimeFormSchema.safeParse({ ...validForm, startedAt: '' });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('終了時刻が空の場合は失敗する', () => {
+    const result = EditEntryTimeFormSchema.safeParse({ ...validForm, stoppedAt: '' });
+
+    expect(result.success).toBe(false);
   });
 });
 

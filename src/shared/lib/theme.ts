@@ -6,9 +6,9 @@ import { createTheme, alpha, type Theme } from '@mui/material/styles';
 // アクセント色はインディゴ1色に集約(light/dark で明度だけ変える)
 const ACCENT = { light: '#4f46e5', dark: '#818cf8' };
 
-// システムフォントスタック(San Francisco / Segoe UI / Roboto)。Inter 等の追加なしで十分綺麗
+// 英数字は Inter(--font-inter)、日本語はシステムフォントへフォールバック
 const FONT_STACK =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  'var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 // mode に応じたテーマを生成する。
 // 影は使わず「薄い1pxの罫線 + フラットな面」で奥行きを表現する(モダン・ミニマルの肝)

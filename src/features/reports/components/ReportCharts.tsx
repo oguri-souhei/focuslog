@@ -2,7 +2,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Alert, Skeleton, Stack } from '@mui/material';
+import { Alert, Box, Skeleton } from '@mui/material';
 import { useReportData } from '@/features/reports/hooks/useReportData';
 
 // NOTE: Chart.js + react-chartjs-2 は重い依存なので next/dynamic + ssr: false で
@@ -10,26 +10,35 @@ import { useReportData } from '@/features/reports/hooks/useReportData';
 // チャートは後から遅延ロードする(bundle-analyzer で Before/After を比較できる)
 const PieChart = dynamic(() => import('./PieChart').then((m) => m.PieChart), {
   ssr: false,
-  loading: () => <Skeleton variant="rectangular" height={300} />,
+  loading: () => <Skeleton variant="rectangular" height={320} />,
 });
 
 const BarChart = dynamic(() => import('./BarChart').then((m) => m.BarChart), {
   ssr: false,
-  loading: () => <Skeleton variant="rectangular" height={300} />,
+  loading: () => <Skeleton variant="rectangular" height={320} />,
 });
 
 // 表示用にミリ秒 → 分へ変換(集計 API はミリ秒で統一)
 const toMinutes = (msList: number[]) => msList.map((ms) => Math.round(ms / 60000));
+
+// PC幅では円グラフ(左)+ 棒グラフ(右)を横並び、スマホでは縦積みにする。
+// minmax(0, …) を使い、Chart.js の canvas が列幅を押し広げないようにする
+const chartGridSx = {
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 5fr) minmax(0, 7fr)' },
+  gap: 3,
+  alignItems: 'start',
+};
 
 export function ReportCharts() {
   const { data, isPending, isError } = useReportData();
 
   if (isPending) {
     return (
-      <Stack spacing={3}>
-        <Skeleton variant="rectangular" height={300} />
-        <Skeleton variant="rectangular" height={300} />
-      </Stack>
+      <Box sx={chartGridSx}>
+        <Skeleton variant="rectangular" height={320} />
+        <Skeleton variant="rectangular" height={320} />
+      </Box>
     );
   }
 
@@ -38,13 +47,13 @@ export function ReportCharts() {
   }
 
   return (
-    <Stack spacing={3}>
+    <Box sx={chartGridSx}>
       <PieChart
         labels={data.byProject.labels}
         data={toMinutes(data.byProject.data)}
         colors={data.byProject.colors}
       />
       <BarChart labels={data.daily.labels} data={toMinutes(data.daily.data)} />
-    </Stack>
+    </Box>
   );
 }

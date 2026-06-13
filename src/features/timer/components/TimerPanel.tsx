@@ -1,8 +1,7 @@
 // タイマー画面のメインコンポーネント
 'use client';
 
-import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import {
   Alert,
   Box,
@@ -17,16 +16,12 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import PictureInPictureAltOutlinedIcon from '@mui/icons-material/PictureInPictureAltOutlined';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTimer, type StopPayload } from '@/features/timer/stores/useTimer';
 import { useElapsedTime } from '@/features/timer/hooks/useElapsedTime';
 import { formatDuration, getTimerLabel } from '@/features/timer/lib/formatDuration';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { useCurrentWorkspace } from '@/features/workspaces/hooks/useCurrentWorkspace';
-import { usePipEnabled } from '@/features/timer/hooks/usePipEnabled';
-import { usePipWindow } from '@/features/timer/hooks/usePipWindow';
-import { PipTimer } from '@/features/timer/components/PipTimer';
 
 export function TimerPanel() {
   const status = useTimer((s) => s.status);
@@ -42,10 +37,6 @@ export function TimerPanel() {
   const { data: projectsData } = useProjects();
   const { data: workspaceData } = useCurrentWorkspace();
   const queryClient = useQueryClient();
-
-  // PIP 表示(設定 ON ＆ 対応ブラウザのときだけ機能を提供)
-  const [pipEnabled] = usePipEnabled();
-  const { pipWindow, isSupported: pipSupported, open: openPip, close: closePip } = usePipWindow();
 
   // 開始時バリデーションのエラー文言(helperText で表示)
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
@@ -96,14 +87,6 @@ export function TimerPanel() {
   const handleStop = () => {
     void saveEntry(stop());
   };
-
-  // タイマーが idle に戻ったら(停止後など)開いている PIP は閉じる
-  useEffect(() => {
-    if (status === 'idle' && pipWindow) closePip();
-  }, [status, pipWindow, closePip]);
-
-  // PIP ボタンの表示条件: 設定 ON ＆ 対応ブラウザ ＆ 計測中/一時停止中 ＆ 未オープン
-  const showPipButton = pipEnabled && pipSupported && status !== 'idle' && !pipWindow;
 
   // 状態に応じた時計の色と見出しラベル
   const clockColor =
@@ -210,26 +193,7 @@ export function TimerPanel() {
             </Button>
           )}
         </Stack>
-
-        {showPipButton && (
-          <Button
-            variant="text"
-            size="small"
-            startIcon={<PictureInPictureAltOutlinedIcon />}
-            onClick={() => void openPip()}
-            sx={{ alignSelf: 'center' }}
-          >
-            PIPで表示
-          </Button>
-        )}
       </Stack>
-
-      {/* PIP ウィンドウへ同じ React ツリーから描画(ストア/テーマ/queryClient を共有) */}
-      {pipWindow &&
-        createPortal(
-          <PipTimer onTogglePause={handlePrimary} onStop={handleStop} />,
-          pipWindow.document.body,
-        )}
     </Card>
   );
 }

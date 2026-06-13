@@ -1,5 +1,5 @@
 // TimerPanel の結合テスト(MSW + TanStack Query)
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -13,23 +13,6 @@ const workspaceHandler = http.get('/api/workspaces/current', () =>
   HttpResponse.json({ workspace: { id: 'ws1', name: '個人', role: 'owner' } }),
 );
 
-// Document PiP API のモック。document.body には createPortal 先として実 DOM ノードを使う。
-function installPip() {
-  const fakeWin = {
-    document: { body: document.createElement('div') },
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    close: vi.fn(),
-  } as unknown as Window;
-  const requestWindow = vi.fn().mockResolvedValue(fakeWin);
-  Object.defineProperty(window, 'documentPictureInPicture', {
-    value: { requestWindow, window: null },
-    configurable: true,
-    writable: true,
-  });
-  return requestWindow;
-}
-
 function renderTimerPanel() {
   // テストごとに QueryClient を作り直してキャッシュ汚染を防ぐ(retry 無効で失敗を即検出)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -42,7 +25,7 @@ function renderTimerPanel() {
 
 describe('TimerPanel', () => {
   beforeEach(() => {
-    // PIP 設定など localStorage 由来の状態がテスト間で漏れないようにクリア
+    // localStorage 由来の状態(タイマーストアの persist 等)がテスト間で漏れないようにクリア
     localStorage.clear();
     // Zustand ストアはモジュールシングルトンなのでテストごとにリセット
     useTimer.setState({
@@ -52,11 +35,6 @@ describe('TimerPanel', () => {
       description: '',
       projectId: null,
     });
-  });
-
-  afterEach(() => {
-    // @ts-expect-error -- テスト用の後始末
-    delete window.documentPictureInPicture;
   });
 
   it('作業内容が空のままでは開始できない', async () => {
@@ -118,47 +96,6 @@ describe('TimerPanel', () => {
     await user.click(screen.getByRole('button', { name: '開始' }));
 
     expect(screen.getByLabelText('プロジェクト')).toHaveAttribute('aria-disabled', 'true');
-  });
-
-  it('PIP: 設定 OFF のときは running でも PIP ボタンを表示しない', async () => {
-    const user = userEvent.setup();
-    server.use(workspaceHandler);
-    installPip(); // 対応ブラウザでも設定 OFF なら出さない
-    renderTimerPanel();
-
-    await user.type(screen.getByLabelText('作業内容'), '集中作業');
-    await user.click(screen.getByRole('button', { name: '開始' }));
-
-    expect(screen.queryByRole('button', { name: 'PIPで表示' })).not.toBeInTheDocument();
-  });
-
-  it('PIP: 設定 ON でも idle のときは PIP ボタンを表示しない', () => {
-    localStorage.setItem('focuslog-pip-enabled', JSON.stringify(true));
-    server.use(workspaceHandler);
-    installPip();
-    renderTimerPanel();
-
-    expect(screen.queryByRole('button', { name: 'PIPで表示' })).not.toBeInTheDocument();
-  });
-
-  it('PIP: 設定 ON・対応ブラウザ・running で PIP ボタンを表示し、クリックで PIP が開く', async () => {
-    const user = userEvent.setup();
-    localStorage.setItem('focuslog-pip-enabled', JSON.stringify(true));
-    server.use(workspaceHandler);
-    const requestWindow = installPip();
-    renderTimerPanel();
-
-    await user.type(screen.getByLabelText('作業内容'), '集中作業');
-    await user.click(screen.getByRole('button', { name: '開始' }));
-
-    const pipButton = await screen.findByRole('button', { name: 'PIPで表示' });
-    await user.click(pipButton);
-
-    expect(requestWindow).toHaveBeenCalledTimes(1);
-    // PIP を開いたらボタンは消える
-    await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'PIPで表示' })).not.toBeInTheDocument();
-    });
   });
 
   it('POST 失敗時はエラーを表示し、再試行で保存できる(計測値を失わない)', async () => {

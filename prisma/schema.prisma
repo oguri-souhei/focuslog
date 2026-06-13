@@ -36,6 +36,7 @@ model User {
   memberships     WorkspaceMember[]
   entries         TimeEntry[]
   ownedWorkspaces Workspace[]       @relation("WorkspaceOwner")
+  obsidianConfigs ObsidianConfig[]
 }
 
 model UserProfile {
@@ -55,11 +56,12 @@ model Workspace {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members  WorkspaceMember[]
-  projects Project[]
-  entries  TimeEntry[]
-  tags     Tag[]
-  invites  WorkspaceInvite[]
+  members         WorkspaceMember[]
+  projects        Project[]
+  entries         TimeEntry[]
+  tags            Tag[]
+  invites         WorkspaceInvite[]
+  obsidianConfigs ObsidianConfig[]
 
   @@index([ownerId])
 }
@@ -98,6 +100,8 @@ model Project {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdAt   DateTime  @default(now())
   archivedAt  DateTime?
+  // Obsidian デイリーノートのフロントマターキー(null = 連携しない)
+  obsidianKey String?
 
   entries TimeEntry[]
 
@@ -146,6 +150,26 @@ model TimeEntryTag {
   tag   Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([timeEntryId, tagId])
+}
+
+// Obsidian デイリーノート連携の設定(ユーザー × ワークスペースごと)
+// Vault のパスや書き込み先フォルダ・日付書式を保持する。
+// プロジェクト → フロントマターキーのマッピングは Project.obsidianKey 側に持つ。
+model ObsidianConfig {
+  id              String   @id @default(cuid())
+  userId          String
+  workspaceId     String
+  vaultPath       String
+  dailyNoteFolder String   @default("") // Vault からの相対パス。空ならルート直下
+  dateFormat      String   @default("yyyy-MM-dd") // date-fns 書式
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
 }
 
 // リフレッシュトークンの BlockList(rotation で無効化した jti を保持)

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/features/auth/lib/getCurrentUser';
 import { prisma } from '@/shared/lib/prisma';
 import { AdminUsersList } from '@/features/admin/components/AdminUsersList';
+import { PageHeading } from '@/shared/components/PageHeading';
 
 export const metadata = { title: 'ユーザー管理' };
 
@@ -26,7 +27,7 @@ export default async function AdminUsersPage() {
 
   return (
     <div>
-      <h1>ユーザー管理</h1>
+      <PageHeading title="ユーザー管理" />
       <AdminUsersList users={users} currentUserId={user.id} />
     </div>
   );

@@ -36,15 +36,29 @@ export async function ReportSummary() {
   ];
 
   return (
-    <Grid container spacing={2} sx={{ mb: 4 }}>
+    <Grid container spacing={2} sx={{ mb: 3 }}>
       {cards.map((card) => (
-        <Grid item xs={12} md={4} key={card.label}>
-          <Card>
+        <Grid item xs={12} sm={4} key={card.label}>
+          <Card sx={{ height: '100%' }}>
             <CardContent>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontWeight: 600, letterSpacing: '0.04em' }}
+              >
                 {card.label}
               </Typography>
-              <Typography variant="h4">{formatDuration(card.totalMs)}</Typography>
+              <Typography
+                variant="h4"
+                sx={{
+                  mt: 0.5,
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, "Roboto Mono", monospace',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontWeight: 700,
+                }}
+              >
+                {formatDuration(card.totalMs)}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>

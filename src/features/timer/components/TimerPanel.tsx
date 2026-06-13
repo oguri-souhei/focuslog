@@ -6,12 +6,15 @@ import {
   Alert,
   Box,
   Button,
+  Card,
+  Chip,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTimer, type StopPayload } from '@/features/timer/stores/useTimer';
@@ -85,78 +88,112 @@ export function TimerPanel() {
     void saveEntry(stop());
   };
 
+  // 状態に応じた時計の色と見出しラベル
+  const clockColor =
+    status === 'running' ? 'primary.main' : status === 'paused' ? 'text.secondary' : 'text.primary';
+  const statusLabel =
+    status === 'running' ? '計測中' : status === 'paused' ? '一時停止中' : '待機中';
+
   return (
-    <Stack spacing={3} sx={{ maxWidth: 480, mx: 'auto', mt: 4, textAlign: 'center' }}>
-      <h1 style={{ fontSize: 64, fontFamily: 'monospace', margin: 0 }}>
-        {formatDuration(elapsed)}
-      </h1>
+    <Card sx={{ maxWidth: 460, mx: 'auto', mt: 3, p: { xs: 3, sm: 4 } }}>
+      <Stack spacing={3} sx={{ textAlign: 'center' }}>
+        <Box>
+          <Chip
+            label={statusLabel}
+            size="small"
+            color={status === 'running' ? 'primary' : 'default'}
+            variant={status === 'running' ? 'filled' : 'outlined'}
+            sx={{ mb: 2, fontWeight: 600 }}
+          />
+          <Typography
+            component="p"
+            sx={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, "Roboto Mono", monospace',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: { xs: 56, sm: 68 },
+              fontWeight: 600,
+              lineHeight: 1,
+              letterSpacing: '0.01em',
+              color: clockColor,
+            }}
+          >
+            {formatDuration(elapsed)}
+          </Typography>
+        </Box>
 
-      {failedPayload && (
-        <Alert
-          severity="error"
-          action={
-            <Button color="inherit" size="small" onClick={() => void saveEntry(failedPayload)}>
-              再試行
-            </Button>
-          }
-        >
-          エントリの保存に失敗しました(計測時間 {formatDuration(failedPayload.totalMs)})
-        </Alert>
-      )}
-
-      <FormControl fullWidth disabled={status !== 'idle'}>
-        <InputLabel id="timer-project-label">プロジェクト</InputLabel>
-        <Select
-          labelId="timer-project-label"
-          label="プロジェクト"
-          value={projectId ?? ''}
-          onChange={(e) =>
-            useTimer.setState({ projectId: e.target.value === '' ? null : e.target.value })
-          }
-        >
-          <MenuItem value="">未分類</MenuItem>
-          {projectsData?.projects.map((project) => (
-            <MenuItem key={project.id} value={project.id}>
-              <Box
-                component="span"
-                sx={{
-                  display: 'inline-block',
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  bgcolor: project.color,
-                  mr: 1,
-                }}
-              />
-              {project.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <TextField
-        label="作業内容"
-        value={description}
-        onChange={(e) => {
-          setDescriptionError(null);
-          useTimer.setState({ description: e.target.value });
-        }}
-        error={descriptionError !== null}
-        helperText={descriptionError}
-        disabled={status === 'running'}
-        fullWidth
-      />
-
-      <Stack direction="row" spacing={2} justifyContent="center">
-        <Button variant="contained" onClick={handlePrimary} size="large">
-          {getTimerLabel(status)}
-        </Button>
-        {status !== 'idle' && (
-          <Button variant="outlined" color="error" onClick={handleStop} size="large">
-            停止
-          </Button>
+        {failedPayload && (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={() => void saveEntry(failedPayload)}>
+                再試行
+              </Button>
+            }
+          >
+            エントリの保存に失敗しました(計測時間 {formatDuration(failedPayload.totalMs)})
+          </Alert>
         )}
+
+        <FormControl fullWidth disabled={status !== 'idle'}>
+          <InputLabel id="timer-project-label">プロジェクト</InputLabel>
+          <Select
+            labelId="timer-project-label"
+            label="プロジェクト"
+            value={projectId ?? ''}
+            onChange={(e) =>
+              useTimer.setState({ projectId: e.target.value === '' ? null : e.target.value })
+            }
+          >
+            <MenuItem value="">未分類</MenuItem>
+            {projectsData?.projects.map((project) => (
+              <MenuItem key={project.id} value={project.id}>
+                <Box
+                  component="span"
+                  sx={{
+                    display: 'inline-block',
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    bgcolor: project.color,
+                    mr: 1,
+                  }}
+                />
+                {project.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <TextField
+          label="作業内容"
+          value={description}
+          onChange={(e) => {
+            setDescriptionError(null);
+            useTimer.setState({ description: e.target.value });
+          }}
+          error={descriptionError !== null}
+          helperText={descriptionError}
+          disabled={status === 'running'}
+          fullWidth
+        />
+
+        <Stack direction="row" spacing={1.5} justifyContent="center">
+          <Button variant="contained" onClick={handlePrimary} size="large" sx={{ flex: 1 }}>
+            {getTimerLabel(status)}
+          </Button>
+          {status !== 'idle' && (
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={handleStop}
+              size="large"
+              sx={{ flex: 1 }}
+            >
+              停止
+            </Button>
+          )}
+        </Stack>
       </Stack>
-    </Stack>
+    </Card>
   );
 }

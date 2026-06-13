@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/features/auth/lib/getCurrentUser';
 import { getMembership } from '@/features/workspaces/lib/getMembership';
 import { MembersList } from '@/features/workspaces/components/MembersList';
+import { PageHeading } from '@/shared/components/PageHeading';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -24,7 +25,7 @@ export default async function MembersPage({ params }: Props) {
 
   return (
     <div>
-      <h1>メンバー管理</h1>
+      <PageHeading title="メンバー管理" />
       <MembersList workspaceId={id} />
     </div>
   );

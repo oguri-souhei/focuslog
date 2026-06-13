@@ -22,6 +22,9 @@ import { formatDuration } from '@/features/timer/lib/formatDuration';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { EntriesListSkeleton } from './EntriesListSkeleton';
 
+// 時間表示は等幅フォント + tabular-nums で桁を揃える
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, "Roboto Mono", monospace';
+
 export function EntriesList() {
   // '' = すべてのプロジェクト
   const [projectId, setProjectId] = useState('');
@@ -54,7 +57,12 @@ export function EntriesList() {
       {isPending && <EntriesListSkeleton />}
       {isError && <Typography color="error">履歴の取得に失敗しました</Typography>}
       {!isPending && !isError && entries.length === 0 && (
-        <Typography>エントリがありません</Typography>
+        <Box sx={{ textAlign: 'center', color: 'text.secondary', py: 8 }}>
+          <Typography>まだ記録がありません</Typography>
+          <Typography variant="body2" sx={{ mt: 0.5 }}>
+            タイマーを開始すると、ここに履歴が表示されます
+          </Typography>
+        </Box>
       )}
 
       {groups.map((group) => (
@@ -68,32 +76,59 @@ export function EntriesList() {
             <Typography variant="subtitle1" component="h2">
               {group.label}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ fontFamily: MONO, fontVariantNumeric: 'tabular-nums' }}
+            >
               合計 {formatDuration(group.totalMs)}
             </Typography>
           </Stack>
           <Stack spacing={1}>
             {group.entries.map((entry) => (
               <Card key={entry.id}>
-                <CardContent>
-                  <Typography variant="h6">{entry.description ?? '(無題)'}</Typography>
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    {/* プロジェクトカラーのドット */}
-                    {entry.project && (
+                {/* 左: 作業内容 + プロジェクト / 右: 計測時間(等幅で揃える) */}
+                <CardContent
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 2,
+                    py: 1.5,
+                    '&:last-child': { pb: 1.5 },
+                  }}
+                >
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography sx={{ fontWeight: 600 }} noWrap>
+                      {entry.description ?? '(無題)'}
+                    </Typography>
+                    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 0.25 }}>
                       <Box
                         aria-hidden
                         sx={{
-                          width: 10,
-                          height: 10,
+                          width: 8,
+                          height: 8,
                           borderRadius: '50%',
-                          bgcolor: entry.project.color,
+                          flexShrink: 0,
+                          bgcolor: entry.project?.color ?? 'text.disabled',
                         }}
                       />
-                    )}
-                    <Typography variant="body2" color="text.secondary">
-                      {entry.project?.name ?? '未分類'} ・ {formatDuration(entry.totalMs)}
-                    </Typography>
-                  </Stack>
+                      <Typography variant="body2" color="text.secondary" noWrap>
+                        {entry.project?.name ?? '未分類'}
+                      </Typography>
+                    </Stack>
+                  </Box>
+                  <Typography
+                    sx={{
+                      fontFamily: MONO,
+                      fontVariantNumeric: 'tabular-nums',
+                      fontWeight: 600,
+                      color: 'text.secondary',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {formatDuration(entry.totalMs)}
+                  </Typography>
                 </CardContent>
               </Card>
             ))}

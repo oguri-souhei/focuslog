@@ -1,31 +1,13 @@
 // 認証必須グループのレイアウト
 // サイドバー + ヘッダー
-import Link from 'next/link';
-import {
-  Box,
-  AppBar,
-  Toolbar,
-  Typography,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-} from '@mui/material';
+import { Box, AppBar, Toolbar, Typography, Drawer } from '@mui/material';
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
 import { getCurrentUser } from '@/features/auth/lib/getCurrentUser';
 import { DarkModeToggle } from '@/shared/components/DarkModeToggle';
 import { HeaderUserMenu } from '@/shared/components/HeaderUserMenu';
+import { SidebarNav } from '@/shared/components/SidebarNav';
 
-const navItems = [
-  { href: '/', label: 'タイマー' },
-  { href: '/entries', label: '履歴' },
-  { href: '/projects', label: 'プロジェクト' },
-  { href: '/reports', label: 'レポート' },
-  { href: '/workspaces', label: 'ワークスペース' },
-  { href: '/settings', label: '設定' },
-];
-
-const DRAWER_WIDTH = 240;
+const DRAWER_WIDTH = 244;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // NOTE: RSC でデータ取得し、クライアント子コンポーネントに props で渡すパターン。
@@ -35,12 +17,27 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <Box sx={{ display: 'flex' }}>
-      {/* このレイアウトは Server Component(getCurrentUser を使う)なので sx に関数を渡せない
-          (関数は Server→Client 境界を越えられない)。permanent Drawer のデフォルト z-index 1200 の
-          1つ上に固定して AppBar を前面に出す */}
+      {/* AppBar は permanent Drawer(デフォルト z-index 1200)の1つ上に固定して前面に出す。
+          このレイアウトは Server Component なので sx に関数を渡せない(関数は境界を越えられない) */}
       <AppBar position="fixed" sx={{ zIndex: 1201 }}>
         <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+          {/* ブランドマーク: アクセント色の角丸スクエア + ワードマーク */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 30,
+              height: 30,
+              borderRadius: 2,
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              mr: 1.25,
+            }}
+          >
+            <TimerOutlinedIcon sx={{ fontSize: 19 }} />
+          </Box>
+          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 700, letterSpacing: '-0.02em' }}>
             FocusLog
           </Typography>
           <DarkModeToggle />
@@ -57,18 +54,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         }}
       >
         <Toolbar />
-        <List>
-          {navItems.map((item) => (
-            <ListItem key={item.href} disablePadding>
-              <ListItemButton component={Link} href={item.href}>
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
+        <SidebarNav />
       </Drawer>
 
-      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+      <Box
+        component="main"
+        sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: 'background.default' }}
+      >
         <Toolbar />
         {children}
       </Box>

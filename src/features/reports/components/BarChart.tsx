@@ -10,6 +10,7 @@ import {
   Legend,
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
+import { Card, CardContent, Typography, useTheme } from '@mui/material';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -19,21 +20,45 @@ type BarChartProps = {
 };
 
 export function BarChart({ labels, data }: BarChartProps) {
+  const theme = useTheme();
+
   const chartData = {
     labels,
     datasets: [
       {
         label: '時間(分)',
         data,
-        backgroundColor: '#3b82f6',
+        backgroundColor: theme.palette.primary.main,
+        borderRadius: 6,
+        maxBarThickness: 44,
       },
     ],
   };
 
   return (
-    <div style={{ maxWidth: 600 }}>
-      <h3>日別</h3>
-      <Bar data={chartData} />
-    </div>
+    <Card>
+      <CardContent>
+        <Typography variant="h6" sx={{ mb: 2 }}>
+          日別
+        </Typography>
+        <Bar
+          data={chartData}
+          options={{
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                ticks: { color: theme.palette.text.secondary },
+                grid: { display: false },
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: theme.palette.text.secondary },
+                grid: { color: theme.palette.divider },
+              },
+            },
+          }}
+        />
+      </CardContent>
+    </Card>
   );
 }

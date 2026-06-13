@@ -52,10 +52,14 @@ describe('EntriesList', () => {
     renderWithQuery(<EntriesList />);
 
     // エントリカード(description / プロジェクト名 / 時間)
+    // プロジェクト名と計測時間は別要素(左:内容/右:等幅の時間)に分かれている
     expect(await screen.findByText('設計レビュー')).toBeInTheDocument();
     expect(screen.getByText('(無題)')).toBeInTheDocument();
-    expect(screen.getByText(/学習 ・ 01:00:00/)).toBeInTheDocument();
-    expect(screen.getByText(/未分類 ・ 00:30:00/)).toBeInTheDocument();
+    expect(screen.getByText('学習')).toBeInTheDocument();
+    expect(screen.getByText('未分類')).toBeInTheDocument();
+    // 01:00:00 は e1(学習)と e3(業務)の2件に出るため getAllByText で確認
+    expect(screen.getAllByText('01:00:00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('00:30:00')).toBeInTheDocument();
 
     // 日別ヘッダー(2日分)と日合計(6/10 = 1時間 + 30分)
     expect(screen.getByRole('heading', { name: '2026年6月10日' })).toBeInTheDocument();
@@ -70,7 +74,7 @@ describe('EntriesList', () => {
 
     renderWithQuery(<EntriesList />);
 
-    expect(await screen.findByText('エントリがありません')).toBeInTheDocument();
+    expect(await screen.findByText('まだ記録がありません')).toBeInTheDocument();
   });
 
   it('「もっと見る」で次ページを cursor 付きで取得して追記する', async () => {

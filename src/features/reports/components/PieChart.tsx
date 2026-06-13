@@ -3,6 +3,7 @@
 
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Pie } from 'react-chartjs-2';
+import { Card, CardContent, Typography, useTheme } from '@mui/material';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -13,6 +14,8 @@ type PieChartProps = {
 };
 
 export function PieChart({ labels, data, colors }: PieChartProps) {
+  const theme = useTheme();
+
   const chartData = {
     labels,
     datasets: [
@@ -20,14 +23,32 @@ export function PieChart({ labels, data, colors }: PieChartProps) {
         label: '時間(分)',
         data,
         backgroundColor: colors,
+        borderColor: theme.palette.background.paper,
+        borderWidth: 2,
       },
     ],
   };
 
   return (
-    <div style={{ maxWidth: 400 }}>
-      <h3>プロジェクト別</h3>
-      <Pie data={chartData} />
-    </div>
+    <Card>
+      <CardContent>
+        <Typography variant="h6" sx={{ mb: 2 }}>
+          プロジェクト別
+        </Typography>
+        <div style={{ maxWidth: 320, margin: '0 auto' }}>
+          <Pie
+            data={chartData}
+            options={{
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { color: theme.palette.text.secondary, padding: 16 },
+                },
+              },
+            }}
+          />
+        </div>
+      </CardContent>
+    </Card>
   );
 }

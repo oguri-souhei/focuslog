@@ -3,10 +3,6 @@
 import { TimerPanel } from '@/features/timer/components/TimerPanel';
 
 export default function HomePage() {
-  return (
-    <div>
-      <h1>タイマー</h1>
-      <TimerPanel />
-    </div>
-  );
+  // タイマーは主役画面。見出しはサイドバーのアクティブ表示に任せ、カードを中心に据える
+  return <TimerPanel />;
 }

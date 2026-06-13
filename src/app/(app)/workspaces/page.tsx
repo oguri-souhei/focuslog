@@ -1,12 +1,13 @@
 // ワークスペース一覧
 import { WorkspacesList } from '@/features/workspaces/components/WorkspacesList';
+import { PageHeading } from '@/shared/components/PageHeading';
 
 export const metadata = { title: 'ワークスペース' };
 
 export default function WorkspacesPage() {
   return (
     <div>
-      <h1>ワークスペース</h1>
+      <PageHeading title="ワークスペース" />
       <WorkspacesList />
     </div>
   );

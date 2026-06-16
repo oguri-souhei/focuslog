@@ -6,11 +6,6 @@ import {
   Button,
   Card,
   CardContent,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
   Grid,
   IconButton,
   Menu,
@@ -23,6 +18,7 @@ import { useProjects, type Project } from '@/features/projects/hooks/useProjects
 import { useDeleteProject, useUpdateProject } from '@/features/projects/hooks/useProjectMutations';
 import { useCurrentWorkspace } from '@/features/workspaces/hooks/useCurrentWorkspace';
 import { ProjectFormDialog } from '@/features/projects/components/ProjectFormDialog';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 
 export function ProjectsList() {
   const { data, isLoading } = useProjects();
@@ -141,26 +137,22 @@ export function ProjectsList() {
         project={editingProject}
       />
 
-      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
-        <DialogTitle>プロジェクトを削除</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            「{deleteTarget?.name}」を削除しますか？
-            関連する時間記録は削除されず、プロジェクトとの紐付けだけが解除されます。
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteTarget(null)}>キャンセル</Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={handleDeleteConfirm}
-            disabled={deleteProject.isPending}
-          >
-            削除
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {/* ▼ 共通の確認モーダル(ConfirmDialog)で書き換え。
+            workspace 削除・エントリ削除など他箇所でも同じ Props で再利用可能 */}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="プロジェクトを削除"
+        description={
+          deleteTarget
+            ? `「${deleteTarget.name}」を削除しますか?関連する時間記録は削除されず、プロジェクトとの紐付けだけが解除されます。`
+            : undefined
+        }
+        confirmLabel="削除"
+        loading={deleteProject.isPending}
+        confirmButtonProps={{ color: 'error', variant: 'contained' }}
+        onConfirm={handleDeleteConfirm}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

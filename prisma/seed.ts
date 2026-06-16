@@ -106,11 +106,6 @@ async function main() {
     ]);
   }
 
-  /**
-   * NOTE: シードの冪等性
-   * TimeEntry はランダム生成で自然キーがなく upsert できないため、
-   * 「対象ユーザーの分を全削除 → 一括投入」の delete-and-insert 方式で再実行可能にしている
-   */
   await prisma.timeEntry.deleteMany({ where: { userId: user.id } });
 
   // 過去30日分のサンプルエントリ(1日 3〜4 件、9〜18時、30〜120分)

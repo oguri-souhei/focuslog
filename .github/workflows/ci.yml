@@ -17,7 +17,7 @@ jobs:
       JWT_ACCESS_EXPIRES_IN: 15m
       JWT_REFRESH_EXPIRES_IN: 7d
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # pnpm のバージョンは package.json の packageManager フィールドから自動検出する
       - uses: pnpm/action-setup@v4
